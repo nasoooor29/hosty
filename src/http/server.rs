@@ -26,14 +26,18 @@ impl Server {
             routers: HashMap::new(),
         })
     }
-    pub fn new_router(&mut self, port: u16) -> Result<Router, std::io::Error> {
+    pub fn new_router(&mut self, port: u16) -> Result<&mut Router, std::io::Error> {
         let router = Router::new(port, self.epfd, Duration::from_secs(30))?;
-        Ok(router)
+        let listen_fd = router.listen_fd;
+
+        self.routers.insert(listen_fd, router);
+
+        Ok(self
+            .routers
+            .get_mut(&listen_fd)
+            .expect("router was just inserted"))
     }
 
-    pub fn add_router(&mut self, router: Router) {
-        self.routers.insert(router.listen_fd, router);
-    }
     pub fn listen_and_serve(&mut self) -> Result<(), std::io::Error> {
         let n = epoll_wait_blocking(self.epfd, &mut self.events)?;
         for i in 0..n {
