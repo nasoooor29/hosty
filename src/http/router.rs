@@ -4,10 +4,7 @@ use libc::{EPOLLERR, EPOLLHUP, EPOLLIN, EPOLLOUT, EPOLLRDHUP, epoll_event};
 
 use crate::{
     error,
-    http::{
-        models::{Request, Response},
-        parse::parse_request,
-    },
+    http::{request::Request, response::Response},
     info,
     utils::{
         helpers::{
@@ -121,7 +118,7 @@ impl Router {
 
                     let req_bytes = c.in_buf[..header_end].to_vec();
 
-                    let response = match parse_request(&req_bytes) {
+                    let response = match Request::from_bytes(&req_bytes) {
                         Ok(req) => {
                             // info!("request {} {}", req.method.to_string(), req.path);
                             info!("request", "method" => req.method.to_string(), "path" => req.path.clone());

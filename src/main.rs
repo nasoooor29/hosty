@@ -1,7 +1,4 @@
-use crate::http::{
-    models::{Response, StatusCode},
-    server::Server,
-};
+use crate::http::{models::StatusCode, response::Response, server::Server};
 
 mod handlers;
 mod http;
