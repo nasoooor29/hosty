@@ -124,10 +124,21 @@ impl Router {
             Some(handler) => handler(req),
 
             None => {
+                if let Some((_, handler)) = self
+                    .routes
+                    .iter()
+                    .filter(|(route, _)| {
+                        route_matches_prefix(route, req.method.to_string(), &req.path)
+                    })
+                    .max_by_key(|(route, _)| route.len())
+                {
+                    return handler(req);
+                }
+
                 for route in self.routes.keys() {
                     let parts: Vec<&str> = route.split_whitespace().collect();
 
-                    if parts.len() == 2 && parts[1] == req.path {
+                    if parts.len() == 2 && route_path_matches(parts[1], &req.path) {
                         return Self::error_response_from_pages(
                             &self.pages,
                             StatusCode::MethodNotAllowed,
@@ -291,4 +302,18 @@ impl Router {
         close_fd(fd)?;
         Ok(())
     }
+}
+
+fn route_matches_prefix(route: &str, method: &str, path: &str) -> bool {
+    let parts: Vec<&str> = route.split_whitespace().collect();
+    parts.len() == 2 && parts[0] == method && route_path_matches(parts[1], path)
+}
+
+fn route_path_matches(route_path: &str, path: &str) -> bool {
+    if !route_path.ends_with('/') {
+        return route_path == path;
+    }
+
+    let dir_path = route_path.trim_end_matches('/');
+    path == dir_path || path.starts_with(route_path)
 }

@@ -1,4 +1,5 @@
 use crate::{
+    handlers::directory_manager::{DirectoryManagerConfig, handler as directory_manager_handler},
     handlers::redirect::{RedirectConfig, handler as redirect_handler},
     http::{models::StatusCode, response::Response, server::Server},
 };
@@ -23,6 +24,15 @@ fn main() -> Result<(), std::io::Error> {
             target: "http://127.0.0.1:8080/".to_string(),
         }),
     );
+    let uploads = DirectoryManagerConfig {
+        path: "/uploads".to_string(),
+        root: "./www/uploads".to_string(),
+        directory_listing: true,
+    };
+    r1.add_route("GET /uploads/", directory_manager_handler(uploads.clone()));
+    r1.add_route("POST /uploads/", directory_manager_handler(uploads.clone()));
+    r1.add_route("DELETE /uploads/", directory_manager_handler(uploads));
+
     server.print_routes();
 
     info!("Server listening on port 8080");
