@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use crate::http::models::{HttpMethod, StatusCode};
+use crate::utils::requests::find_header_end;
 
 #[derive(Debug, Clone)]
 pub struct Data {
@@ -20,8 +21,42 @@ pub struct Request {
 }
 
 impl Request {
+    pub fn complete_len(buf: &[u8]) -> Result<Option<usize>, StatusCode> {
+        let Some(header_end) = find_header_end(buf) else {
+            return Ok(None);
+        };
+
+        let headers = parse_header_bytes(&buf[..header_end])?;
+        let body = &buf[header_end..];
+
+        if header_value(&headers, "Transfer-Encoding")
+            .map(|value| value.to_ascii_lowercase().contains("chunked"))
+            .unwrap_or(false)
+        {
+            return decode_chunked_body(body)
+                .map(|decoded| decoded.map(|(_, consumed)| header_end + consumed));
+        }
+
+        let content_length = header_value(&headers, "Content-Length")
+            .map(|value| {
+                value
+                    .trim()
+                    .parse::<usize>()
+                    .map_err(|_| StatusCode::BadRequest)
+            })
+            .transpose()?
+            .unwrap_or(0);
+
+        if body.len() < content_length {
+            Ok(None)
+        } else {
+            Ok(Some(header_end + content_length))
+        }
+    }
+
     pub fn from_bytes(buf: &[u8]) -> Result<Request, StatusCode> {
-        let text = std::str::from_utf8(buf).map_err(|_| StatusCode::BadRequest)?;
+        let header_end = find_header_end(buf).ok_or(StatusCode::BadRequest)?;
+        let text = std::str::from_utf8(&buf[..header_end]).map_err(|_| StatusCode::BadRequest)?;
         let mut lines = text.split("\r\n");
 
         let request_line = lines.next().ok_or(StatusCode::BadRequest)?;
@@ -76,18 +111,120 @@ impl Request {
                     .collect::<HashMap<String, String>>()
             })
             .unwrap_or_else(HashMap::new);
+
+        let body_bytes = &buf[header_end..];
+        let body = if header_value(&headers, "Transfer-Encoding")
+            .map(|value| value.to_ascii_lowercase().contains("chunked"))
+            .unwrap_or(false)
+        {
+            decode_chunked_body(body_bytes)?
+                .map(|(body, _)| body)
+                .ok_or(StatusCode::BadRequest)?
+        } else {
+            let content_length = header_value(&headers, "Content-Length")
+                .map(|value| {
+                    value
+                        .trim()
+                        .parse::<usize>()
+                        .map_err(|_| StatusCode::BadRequest)
+                })
+                .transpose()?
+                .unwrap_or(0);
+
+            if body_bytes.len() < content_length {
+                return Err(StatusCode::BadRequest);
+            }
+
+            body_bytes[..content_length].to_vec()
+        };
+
         Ok(Request {
             method: HttpMethod::from_str(method),
             path,
             version: version.to_string(),
             headers,
             data: Data {
-                body: Vec::new(),
+                body,
                 query_params,
                 cookies,
             },
         })
     }
+}
+
+fn parse_header_bytes(buf: &[u8]) -> Result<HashMap<String, String>, StatusCode> {
+    let text = std::str::from_utf8(buf).map_err(|_| StatusCode::BadRequest)?;
+    let mut lines = text.split("\r\n");
+    lines.next().ok_or(StatusCode::BadRequest)?;
+
+    let mut headers = HashMap::new();
+    for line in lines {
+        if line.is_empty() {
+            break;
+        }
+
+        if let Some((name, value)) = line.split_once(':') {
+            headers.insert(name.to_string(), value.to_string());
+        }
+    }
+
+    Ok(headers)
+}
+
+fn header_value<'a>(headers: &'a HashMap<String, String>, name: &str) -> Option<&'a str> {
+    headers
+        .iter()
+        .find(|(key, _)| key.eq_ignore_ascii_case(name))
+        .map(|(_, value)| value.as_str())
+}
+
+fn decode_chunked_body(buf: &[u8]) -> Result<Option<(Vec<u8>, usize)>, StatusCode> {
+    let mut body = Vec::new();
+    let mut pos = 0;
+
+    loop {
+        let Some(line_end) = find_crlf(&buf[pos..]) else {
+            return Ok(None);
+        };
+
+        let size_line =
+            std::str::from_utf8(&buf[pos..pos + line_end]).map_err(|_| StatusCode::BadRequest)?;
+        let size = usize::from_str_radix(size_line.split(';').next().unwrap_or("").trim(), 16)
+            .map_err(|_| StatusCode::BadRequest)?;
+        let data_start = pos + line_end + 2;
+
+        if size == 0 {
+            if buf.len() < data_start + 2 {
+                return Ok(None);
+            }
+
+            if &buf[data_start..data_start + 2] == b"\r\n" {
+                return Ok(Some((body, data_start + 2)));
+            }
+
+            let Some(trailer_end) = find_header_end(&buf[data_start..]) else {
+                return Ok(None);
+            };
+
+            return Ok(Some((body, data_start + trailer_end)));
+        }
+
+        let chunk_end = data_start.checked_add(size).ok_or(StatusCode::BadRequest)?;
+        if buf.len() < chunk_end + 2 {
+            return Ok(None);
+        }
+
+        if &buf[chunk_end..chunk_end + 2] != b"\r\n" {
+            return Err(StatusCode::BadRequest);
+        }
+
+        body.extend_from_slice(&buf[data_start..chunk_end]);
+        pos = chunk_end + 2;
+    }
+}
+
+fn find_crlf(buf: &[u8]) -> Option<usize> {
+    buf.windows(2).position(|w| w == b"\r\n")
 }
 
 #[cfg(test)]
@@ -121,6 +258,67 @@ mod tests {
     }
 
     #[test]
+    fn parses_content_length_body() {
+        let request = Request::from_bytes(
+            b"POST /upload HTTP/1.1\r\nHost: example.com\r\nContent-Length: 11\r\n\r\nhello world",
+        )
+        .unwrap();
+
+        assert_eq!(request.method, HttpMethod::Post);
+        assert_eq!(request.path, "/upload");
+        assert_eq!(request.data.body, b"hello world");
+    }
+
+    #[test]
+    fn detects_incomplete_content_length_body() {
+        let len =
+            Request::complete_len(b"POST /upload HTTP/1.1\r\nContent-Length: 11\r\n\r\nhello")
+                .unwrap();
+
+        assert_eq!(len, None);
+    }
+
+    #[test]
+    fn detects_complete_content_length_body() {
+        let len = Request::complete_len(
+            b"POST /upload HTTP/1.1\r\nContent-Length: 11\r\n\r\nhello worldextra",
+        )
+        .unwrap();
+
+        assert_eq!(len, Some(56));
+    }
+
+    #[test]
+    fn parses_chunked_body() {
+        let request = Request::from_bytes(
+            b"POST /upload HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n",
+        )
+        .unwrap();
+
+        assert_eq!(request.data.body, b"hello world");
+    }
+
+    #[test]
+    fn detects_incomplete_chunked_body() {
+        let len = Request::complete_len(
+            b"POST /upload HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n6\r\n wor",
+        )
+        .unwrap();
+
+        assert_eq!(len, None);
+    }
+
+    #[test]
+    fn detects_complete_chunked_body() {
+        let len = Request::complete_len(
+            b"POST /upload HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n6\r\n world\r\n0\r\n\r\nextra",
+        )
+        .unwrap();
+
+        assert_eq!(len, Some(79));
+    }
+
+    #[test]
     fn parses_requests_without_headers_or_query_params() {
         let request = Request::from_bytes(b"DELETE /files/readme.txt HTTP/1.0\r\n\r\n").unwrap();
 
@@ -139,7 +337,10 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(request.data.cookies.get("session"), Some(&"abc123".to_string()));
+        assert_eq!(
+            request.data.cookies.get("session"),
+            Some(&"abc123".to_string())
+        );
         assert_eq!(request.data.cookies.get("theme"), Some(&"dark".to_string()));
         assert_eq!(request.data.cookies.get("user_id"), Some(&"42".to_string()));
     }
@@ -151,7 +352,10 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(request.data.cookies.get("session"), Some(&"abc123".to_string()));
+        assert_eq!(
+            request.data.cookies.get("session"),
+            Some(&"abc123".to_string())
+        );
         assert_eq!(request.data.cookies.get("theme"), Some(&"dark".to_string()));
     }
 
@@ -163,7 +367,10 @@ mod tests {
         .unwrap();
 
         assert_eq!(request.data.cookies.len(), 2);
-        assert_eq!(request.data.cookies.get("session"), Some(&"abc123".to_string()));
+        assert_eq!(
+            request.data.cookies.get("session"),
+            Some(&"abc123".to_string())
+        );
         assert_eq!(request.data.cookies.get("theme"), Some(&"dark".to_string()));
     }
 

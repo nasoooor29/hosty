@@ -6,18 +6,15 @@ use std::{
     time::{Duration, Instant},
 };
 
-use libc::{epoll_event, EPOLLERR, EPOLLHUP, EPOLLIN, EPOLLOUT, EPOLLRDHUP};
+use libc::{EPOLLERR, EPOLLHUP, EPOLLIN, EPOLLOUT, EPOLLRDHUP, epoll_event};
 
 use crate::{
     error,
-    http::{request::Request, response::Response},
+    http::{models::StatusCode, request::Request, response::Response},
     info,
-    utils::{
-        helpers::{
-            accept_nonblocking, close_fd, create_listen_socket, epoll_add, epoll_del, epoll_mod,
-            recv_nonblocking, send_nonblocking,
-        },
-        requests::find_header_end,
+    utils::helpers::{
+        accept_nonblocking, close_fd, create_listen_socket, epoll_add, epoll_del, epoll_mod,
+        recv_nonblocking, send_nonblocking,
     },
 };
 
@@ -134,11 +131,22 @@ impl Router {
                         return Ok(());
                     }
 
-                    let Some(header_end) = find_header_end(&c.in_buf) else {
-                        return Ok(());
+                    let complete_len = match Request::complete_len(&c.in_buf) {
+                        Ok(Some(complete_len)) => complete_len,
+                        Ok(None) => return Ok(()),
+                        Err(status) => {
+                            let response = Response::error_response(status);
+                            c.out_buf.extend_from_slice(&response.to_bytes());
+                            c.state = ConnState::Responding;
+
+                            let mask =
+                                (EPOLLIN | EPOLLOUT | EPOLLRDHUP | EPOLLERR | EPOLLHUP) as u32;
+                            epoll_mod(self.epfd, fd, mask)?;
+                            return Ok(());
+                        }
                     };
 
-                    let req_bytes = c.in_buf[..header_end].to_vec();
+                    let req_bytes = c.in_buf[..complete_len].to_vec();
 
                     let response = match Request::from_bytes(&req_bytes) {
                         Ok(req) => {
