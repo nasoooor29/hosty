@@ -17,7 +17,7 @@
   - [x] Request body parsing
   - [x] `Content-Length`
   - [x] Chunked requests
-  - [ ] Client body size limits
+  - [x] Client body size limits
   - [x] Request timeouts
 
 - HTTP methods
