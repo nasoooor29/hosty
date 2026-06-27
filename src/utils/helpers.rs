@@ -1,6 +1,6 @@
 use std::{io, mem, net::Ipv4Addr, os::fd::RawFd};
 
-use libc::{EPOLLIN, epoll_event};
+use libc::epoll_event;
 
 const EPOLL_WAIT_MS: i32 = 1000;
 
