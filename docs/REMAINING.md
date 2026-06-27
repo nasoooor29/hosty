@@ -50,11 +50,6 @@
   - [ ] Set CGI environment variables like `PATH_INFO`
   - [ ] Correct CGI working directory
 
-- Epoll/non-blocking compliance
-  - [ ] All reads/writes through `epoll`
-  - [ ] One read/write per client per event
-  - [ ] Non-blocking I/O everywhere
-
 - Testing and audit readiness
   - [ ] Browser tests
   - [ ] Config tests
