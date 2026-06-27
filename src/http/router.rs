@@ -71,9 +71,21 @@ impl Router {
         let meth_path = format!("{} {}", req.method.to_string(), req.path);
         match self.routes.get(&meth_path) {
             Some(handler) => handler(req),
-            None => Response::new_not_found(),
+
+            None => {
+                for route in self.routes.keys() {
+                    let parts: Vec<&str> = route.split_whitespace().collect();
+
+                    if parts.len() == 2 && parts[1] == req.path {
+                        return Response::error_response(StatusCode::MethodNotAllowed);
+                   }
+                }
+
+                Response::error_response(StatusCode::NotFound)
+            }
         }
     }
+
     pub fn handle_listen(self: &mut Self) -> Result<(), std::io::Error> {
         loop {
             match accept_nonblocking(self.listen_fd) {

@@ -66,6 +66,9 @@ impl HttpMethod {
             other => HttpMethod::Unknown(other.to_string()),
         }
     }
+    pub fn list() -> Vec<HttpMethod> {
+        vec![HttpMethod::Get, HttpMethod::Post, HttpMethod::Delete]
+    }
     pub fn to_string(&self) -> &str {
         match self {
             HttpMethod::Get => "GET",

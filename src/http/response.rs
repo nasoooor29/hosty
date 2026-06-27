@@ -23,13 +23,6 @@ impl Response {
         }
     }
 
-    pub fn new_not_found() -> Self {
-        Self::new(
-            StatusCode::NotFound,
-            "text/plain",
-            b"404 Not Found".to_vec(),
-        )
-    }
     pub fn error_response(status: StatusCode) -> Self {
         let body = format!("{} {}", status.code(), status.reason());
         Self::new(status, "text/plain", body.into_bytes())
