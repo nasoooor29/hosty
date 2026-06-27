@@ -14,9 +14,9 @@
   - [ ] CGI extension mapping
 
 - HTTP request handling
-  - [ ] Request body parsing
-  - [ ] `Content-Length`
-  - [ ] Chunked requests
+  - [x] Request body parsing
+  - [x] `Content-Length`
+  - [x] Chunked requests
   - [ ] Client body size limits
   - [x] Request timeouts
 
