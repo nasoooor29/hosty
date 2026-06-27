@@ -10,7 +10,12 @@ use libc::{EPOLLERR, EPOLLHUP, EPOLLIN, EPOLLOUT, EPOLLRDHUP};
 
 use crate::{
     error,
-    http::{models::StatusCode, request::Request, response::Response},
+    http::{
+        models::StatusCode,
+        request::Request,
+        response::Response,
+        session::{SESSION_COOKIE_NAME, SessionVault},
+    },
     info,
     utils::{
         helpers::{
@@ -30,6 +35,7 @@ pub struct Router {
     pub conns: HashMap<RawFd, Conn>,
     request_timeout: Duration,
     body_size_limit: usize,
+    pub session_vault: SessionVault,
     pub port: u16,
     epfd: RawFd,
 }
@@ -62,6 +68,7 @@ impl Router {
             epfd,
             request_timeout: timeout,
             body_size_limit,
+            session_vault: SessionVault::default(),
 
             routes: HashMap::new(),
             pages: HashMap::new(),
@@ -88,7 +95,30 @@ impl Router {
         }
     }
 
-    pub fn handle(&self, req: &Request) -> Response {
+    pub fn handle(&mut self, req: &mut Request) -> Response {
+        let session = self.session_vault.get_or_create(&req.data.cookies);
+        req.data.session_id = Some(session.id.clone());
+
+        let mut response = self.route_response(req);
+        if session.created {
+            let max_age = self.session_vault.ttl.as_secs().to_string();
+            response.add_cookie(
+                SESSION_COOKIE_NAME,
+                &session.id,
+                &[
+                    ("Path", "/"),
+                    ("Max-Age", max_age.as_str()),
+                    ("HttpOnly", ""),
+                    ("SameSite", "Lax"),
+                ],
+            );
+        }
+
+        info!("request", "method" => req.method.to_string(), "path" => req.path.clone(), "status" => response.status.to_string(), "session_id" => session.id.clone());
+        response
+    }
+
+    fn route_response(&self, req: &Request) -> Response {
         let meth_path = format!("{} {}", req.method.to_string(), req.path);
         match self.routes.get(&meth_path) {
             Some(handler) => handler(req),
@@ -179,8 +209,8 @@ impl Router {
                     let response = match Request::from_bytes(&req_bytes) {
                         Ok(req) => {
                             // info!("request {} {}", req.method.to_string(), req.path);
-                            info!("request", "method" => req.method.to_string(), "path" => req.path.clone());
-                            self.handle(&req)
+                            let mut req = req;
+                            self.handle(&mut req)
                         }
                         Err(status) => Self::error_response_from_pages(&self.pages, status),
                     };

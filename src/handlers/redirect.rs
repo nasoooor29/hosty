@@ -46,6 +46,7 @@ mod tests {
                 body: Vec::new(),
                 query_params: HashMap::new(),
                 cookies: HashMap::new(),
+                session_id: None,
             },
         };
 

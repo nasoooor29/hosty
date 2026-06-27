@@ -10,6 +10,8 @@ pub struct Data {
     pub query_params: HashMap<String, String>,
     #[allow(dead_code)]
     pub cookies: HashMap<String, String>,
+    #[allow(dead_code)]
+    pub session_id: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -155,6 +157,7 @@ impl Request {
                 body,
                 query_params,
                 cookies,
+                session_id: None,
             },
         })
     }

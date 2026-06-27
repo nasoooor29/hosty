@@ -50,6 +50,9 @@ impl StatusCode {
         }
         .to_string()
     }
+    pub fn to_string(self) -> String {
+        format!("{} {}", self.code(), self.reason())
+    }
 
     pub fn from_u16(code: u16) -> Option<Self> {
         match code {

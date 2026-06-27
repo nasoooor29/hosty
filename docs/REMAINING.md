@@ -39,9 +39,9 @@
   - [ ] Custom error pages from config
 
 - Cookies and sessions
-  - [ ] Session creation/storage
-  - [ ] `Set-Cookie`
-  - [ ] Session validation/usage
+  - [x] Session creation/storage
+  - [x] `Set-Cookie`
+  - [x] Session validation/usage
 
 - CGI
   - [ ] Execute one CGI type
