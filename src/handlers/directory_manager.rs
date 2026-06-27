@@ -293,6 +293,7 @@ mod tests {
             path: path.to_string(),
             version: "HTTP/1.1".to_string(),
             headers: HashMap::new(),
+            query: "".to_string(),
             data: Data {
                 body,
                 query_params: HashMap::new(),
