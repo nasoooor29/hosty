@@ -1,6 +1,12 @@
-use std::{collections::HashMap, io, mem, net::Ipv4Addr, os::fd::RawFd};
+use std::{
+    collections::HashMap,
+    io, mem,
+    net::Ipv4Addr,
+    os::fd::RawFd,
+    time::{Duration, Instant},
+};
 
-use libc::{EPOLLERR, EPOLLHUP, EPOLLIN, EPOLLOUT, EPOLLRDHUP, epoll_event};
+use libc::{epoll_event, EPOLLERR, EPOLLHUP, EPOLLIN, EPOLLOUT, EPOLLRDHUP};
 
 use crate::{
     error,
@@ -22,6 +28,7 @@ pub struct Router {
     pub listen_fd: i32,
     pub conns: HashMap<RawFd, Conn>,
     pub events: Vec<epoll_event>,
+    request_timeout: Duration,
     pub port: u16,
     epfd: RawFd,
 }
@@ -31,6 +38,7 @@ pub struct Conn {
     in_buf: Vec<u8>,
     out_buf: Vec<u8>,
     state: ConnState,
+    request_deadline: Instant,
 }
 
 #[derive(Debug)]
@@ -39,13 +47,14 @@ enum ConnState {
     Responding,
 }
 impl Router {
-    pub fn new(port: u16, epfd: RawFd) -> io::Result<Self> {
+    pub fn new(port: u16, epfd: RawFd, timeout: Duration) -> io::Result<Self> {
         let listen_fd = create_listen_socket(port, Ipv4Addr::UNSPECIFIED)?;
         let mask = (EPOLLIN | EPOLLERR | EPOLLHUP) as u32;
         epoll_add(epfd, listen_fd, mask)?;
 
         return Ok(Self {
             epfd,
+            request_timeout: timeout,
 
             routes: HashMap::new(),
             listen_fd,
@@ -75,6 +84,7 @@ impl Router {
                             in_buf: Vec::new(),
                             out_buf: Vec::new(),
                             state: ConnState::ReadingHeaders,
+                            request_deadline: Instant::now() + self.request_timeout,
                         },
                     );
 
@@ -169,6 +179,28 @@ impl Router {
         }
 
         if should_close {
+            self.drop_conn(fd)?;
+        }
+
+        Ok(())
+    }
+
+    pub fn drop_timed_out_requests(&mut self) -> io::Result<()> {
+        let now = Instant::now();
+        let timed_out_fds: Vec<RawFd> = self
+            .conns
+            .iter()
+            .filter_map(|(&fd, conn)| {
+                if matches!(conn.state, ConnState::ReadingHeaders) && now >= conn.request_deadline {
+                    Some(fd)
+                } else {
+                    None
+                }
+            })
+            .collect();
+
+        for fd in timed_out_fds {
+            info!("request timeout", "fd" => fd);
             self.drop_conn(fd)?;
         }
 

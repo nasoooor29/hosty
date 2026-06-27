@@ -1,4 +1,4 @@
-use std::{collections::HashMap, mem, os::fd::RawFd};
+use std::{collections::HashMap, mem, os::fd::RawFd, time::Duration};
 
 use libc::EPOLLIN;
 
@@ -27,7 +27,7 @@ impl Server {
         })
     }
     pub fn new_router(&mut self, port: u16) -> Result<Router, std::io::Error> {
-        let router = Router::new(port, self.epfd)?;
+        let router = Router::new(port, self.epfd, Duration::from_secs(30))?;
         Ok(router)
     }
 
@@ -83,6 +83,10 @@ impl Server {
                     continue;
                 }
             }
+        }
+
+        for router in self.routers.values_mut() {
+            router.drop_timed_out_requests()?;
         }
 
         return Ok(());
