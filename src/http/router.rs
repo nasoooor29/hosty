@@ -21,7 +21,7 @@ use crate::{
     },
 };
 
-pub type Handler = fn(&Request) -> Response;
+pub type Handler = Box<dyn Fn(&Request) -> Response + Send + Sync + 'static>;
 
 pub struct Router {
     pub routes: HashMap<String, Handler>,
@@ -71,8 +71,11 @@ impl Router {
         });
     }
     // we will add it similar to the go 1.22 style `GET /path`
-    pub fn add_route(&mut self, meth_path: &str, handler: Handler) {
-        self.routes.insert(meth_path.to_string(), handler);
+    pub fn add_route<F>(&mut self, meth_path: &str, handler: F)
+    where
+        F: Fn(&Request) -> Response + Send + Sync + 'static,
+    {
+        self.routes.insert(meth_path.to_string(), Box::new(handler));
     }
 
     fn error_response_from_pages(

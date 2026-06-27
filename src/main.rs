@@ -1,5 +1,9 @@
-use crate::http::{models::StatusCode, response::Response, server::Server};
+use crate::{
+    handlers::redirect::{RedirectConfig, handler as redirect_handler},
+    http::{models::StatusCode, response::Response, server::Server},
+};
 
+mod handlers;
 mod http;
 mod utils;
 fn main() -> Result<(), std::io::Error> {
@@ -12,7 +16,13 @@ fn main() -> Result<(), std::io::Error> {
         let data = String::from_utf8_lossy(&r.data.body);
         Response::text_response(StatusCode::Ok, &format!("Received: {}", data))
     });
-    r1.add_route("GET /redirect", |_r| Response::redirect("/"));
+    r1.add_route(
+        "GET /redirect",
+        redirect_handler(RedirectConfig {
+            status_code: 301,
+            target: "http://127.0.0.1:8080/".to_string(),
+        }),
+    );
     server.print_routes();
 
     info!("Server listening on port 8080");
