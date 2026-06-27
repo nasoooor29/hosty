@@ -85,7 +85,7 @@ pub struct Data {
 pub struct Request {
     pub method: HttpMethod,
     pub path: String,
-    pub query: String,
+    // pub query: String,
     pub version: String,
     pub headers: HashMap<String, String>,
     pub data: Data,
@@ -118,5 +118,32 @@ impl Response {
             "text/plain",
             b"404 Not Found".to_vec(),
         )
+    }
+    pub fn error_response(status: StatusCode) -> Self {
+        let body = format!("{} {}", status.code(), status.reason());
+        Self::new(status, "text/plain", body.into_bytes())
+    }
+    pub fn text_response(status: StatusCode, text: &str) -> Self {
+        Self::new(status, "text/plain", text.as_bytes().to_vec())
+    }
+
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        let status_line = format!(
+            "{} {} {}\r\n",
+            self.version,
+            self.status.code(),
+            self.status.reason()
+        );
+        out.extend_from_slice(status_line.as_bytes());
+
+        for (k, v) in self.headers.iter() {
+            let line = format!("{k}: {v}\r\n");
+            out.extend_from_slice(line.as_bytes());
+        }
+
+        out.extend_from_slice(b"\r\n");
+        out.extend_from_slice(&self.body);
+        out
     }
 }

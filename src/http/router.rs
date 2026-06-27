@@ -1,27 +1,33 @@
-use std::{collections::HashMap, mem, os::fd::RawFd};
+use std::{collections::HashMap, io, mem, net::Ipv4Addr, os::fd::RawFd};
 
-use libc::{EPOLLIN, epoll_event};
+use libc::{EPOLLERR, EPOLLHUP, EPOLLIN, EPOLLOUT, EPOLLRDHUP, epoll_event};
 
 use crate::{
-    epoll_add,
-    http::models::{HttpMethod, Request, Response},
-    utils::helpers::{create_epoll, create_listen_socket},
+    error, http::{
+        models::{Request, Response},
+        parse::parse_request,
+    }, utils::{
+        helpers::{
+            accept_nonblocking, close_fd, create_listen_socket, epoll_add, epoll_del, epoll_mod,
+            recv_nonblocking, send_nonblocking,
+        },
+        requests::find_header_end,
+    }
 };
 
 pub type Handler = fn(&Request) -> Response;
 
 pub struct Router {
-    routes: HashMap<String, Handler>,
-    listen_fd: i32,
-    conns: HashMap<RawFd, Conn>,
-    events: Vec<epoll_event>,
-    // listen_fd_to_port: HashMap<RawFd, u16>,
-    port: u16,
+    pub routes: HashMap<String, Handler>,
+    pub listen_fd: i32,
+    pub conns: HashMap<RawFd, Conn>,
+    pub events: Vec<epoll_event>,
+    pub port: u16,
+    epfd: RawFd,
 }
 
 #[derive(Debug)]
 pub struct Conn {
-    local_port: u16,
     in_buf: Vec<u8>,
     out_buf: Vec<u8>,
     state: ConnState,
@@ -33,10 +39,14 @@ enum ConnState {
     Responding,
 }
 impl Router {
-    pub fn new(port: u16) -> Self {
+    pub fn new(port: u16, epfd: RawFd) -> Self {
         // let epfd = create_epoll().unwrap();
-        let listen_fd = create_listen_socket(port).unwrap();
+        let listen_fd = create_listen_socket(port, Ipv4Addr::UNSPECIFIED).unwrap(); // default
+        // to
+        // 0.0.0.0
         return Self {
+            epfd,
+
             routes: HashMap::new(),
             listen_fd,
             conns: HashMap::new(),
@@ -54,5 +64,117 @@ impl Router {
             Some(handler) => handler(req),
             None => Response::new_not_found(),
         }
+    }
+    pub fn handle_listen(self: &mut Self) -> Result<(), std::io::Error> {
+        loop {
+            match accept_nonblocking(self.listen_fd) {
+                Ok(Some(client_fd)) => {
+                    self.conns.insert(
+                        client_fd,
+                        Conn {
+                            in_buf: Vec::new(),
+                            out_buf: Vec::new(),
+                            state: ConnState::ReadingHeaders,
+                        },
+                    );
+
+                    let mask = (EPOLLIN | EPOLLRDHUP | EPOLLERR | EPOLLHUP) as u32;
+                    epoll_add(self.epfd, client_fd, mask)?;
+                }
+                Ok(None) => break,
+                Err(e) => {
+                    error!("accept error: {e}");
+                    break;
+                }
+            }
+        }
+
+        Ok(())
+    }
+
+    pub fn handle_client_readable(&mut self, fd: RawFd) -> io::Result<()> {
+        let mut buf = [0u8; 4096];
+
+        loop {
+            match recv_nonblocking(fd, &mut buf)? {
+                Some(0) => {
+                    return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "peer closed"));
+                }
+                Some(nread) => {
+                    let c = self
+                        .conns
+                        .get_mut(&fd)
+                        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "conn missing"))?;
+
+                    c.in_buf.extend_from_slice(&buf[..nread]);
+
+                    if !matches!(c.state, ConnState::ReadingHeaders) {
+                        return Ok(());
+                    }
+
+                    let Some(header_end) = find_header_end(&c.in_buf) else {
+                        return Ok(());
+                    };
+
+                    let req_bytes = c.in_buf[..header_end].to_vec();
+
+                    let response = match parse_request(&req_bytes) {
+                        Ok(req) => self.handle(&req),
+                        Err(status) => Response::error_response(status),
+                    };
+
+                    let c = self
+                        .conns
+                        .get_mut(&fd)
+                        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "conn missing"))?;
+
+                    c.out_buf.extend_from_slice(&response.to_bytes());
+                    c.state = ConnState::Responding;
+
+                    let mask = (EPOLLIN | EPOLLOUT | EPOLLRDHUP | EPOLLERR | EPOLLHUP) as u32;
+                    epoll_mod(self.epfd, fd, mask)?;
+                }
+                None => break,
+            }
+        }
+
+        Ok(())
+    }
+
+    pub fn handle_client_writable(&mut self, fd: RawFd) -> io::Result<()> {
+        let mut should_close = false;
+
+        {
+            let c = self
+                .conns
+                .get_mut(&fd)
+                .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "conn missing"))?;
+
+            while !c.out_buf.is_empty() {
+                match send_nonblocking(fd, &c.out_buf)? {
+                    Some(nsent) => {
+                        c.out_buf.drain(..nsent);
+                    }
+                    None => break,
+                }
+            }
+
+            if c.out_buf.is_empty() {
+                should_close = true;
+            }
+        }
+
+        if should_close {
+            self.drop_conn(fd)?;
+        }
+
+        Ok(())
+    }
+
+    pub fn drop_conn(&mut self, fd: i32) -> Result<(), std::io::Error> {
+        epoll_del(self.epfd, fd)?;
+        self.conns.remove(&fd);
+        close_fd(fd)?;
+        Ok(())
     }
 }
