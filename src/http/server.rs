@@ -5,6 +5,7 @@ use libc::EPOLLIN;
 use crate::{
     error,
     http::router::Router,
+    info,
     utils::helpers::{create_epoll, epoll_wait_blocking, should_drop},
 };
 
@@ -65,5 +66,14 @@ impl Server {
         }
 
         return Ok(());
+    }
+
+    pub fn print_routes(&self) {
+        for (_, router) in &self.routers {
+            info!("Router", "port"=> router.port.to_string(), "routes_count"=> router.routes.len().to_string(), "listen_fd"=> router.listen_fd.to_string());
+            for route in router.routes.keys() {
+                info!("", "route"=> route);
+            }
+        }
     }
 }

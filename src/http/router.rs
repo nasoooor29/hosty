@@ -3,16 +3,19 @@ use std::{collections::HashMap, io, mem, net::Ipv4Addr, os::fd::RawFd};
 use libc::{EPOLLERR, EPOLLHUP, EPOLLIN, EPOLLOUT, EPOLLRDHUP, epoll_event};
 
 use crate::{
-    error, http::{
+    error,
+    http::{
         models::{Request, Response},
         parse::parse_request,
-    }, utils::{
+    },
+    info,
+    utils::{
         helpers::{
             accept_nonblocking, close_fd, create_listen_socket, epoll_add, epoll_del, epoll_mod,
             recv_nonblocking, send_nonblocking,
         },
         requests::find_header_end,
-    }
+    },
 };
 
 pub type Handler = fn(&Request) -> Response;
@@ -119,7 +122,11 @@ impl Router {
                     let req_bytes = c.in_buf[..header_end].to_vec();
 
                     let response = match parse_request(&req_bytes) {
-                        Ok(req) => self.handle(&req),
+                        Ok(req) => {
+                            // info!("request {} {}", req.method.to_string(), req.path);
+                            info!("request", "method" => req.method.to_string(), "path" => req.path.clone());
+                            self.handle(&req)
+                        }
                         Err(status) => Response::error_response(status),
                     };
 
