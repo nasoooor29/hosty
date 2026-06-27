@@ -81,17 +81,21 @@ pub fn epoll_mod(epfd: RawFd, fd: RawFd, events: u32) -> io::Result<()> {
     Ok(())
 }
 
-pub fn epoll_del(epfd: RawFd, fd: RawFd) {
+pub fn epoll_del(epfd: RawFd, fd: RawFd) -> io::Result<()> {
     // For DEL, event is ignored (can be null).
-    unsafe {
-        libc::epoll_ctl(epfd, libc::EPOLL_CTL_DEL, fd, std::ptr::null_mut());
+    let rc = unsafe { libc::epoll_ctl(epfd, libc::EPOLL_CTL_DEL, fd, std::ptr::null_mut()) };
+    if rc < 0 {
+        return Err(last_err("epoll_ctl(DEL)"));
     }
+    return Ok(());
 }
 
-pub fn close_fd(fd: RawFd) {
-    unsafe {
-        libc::close(fd);
+pub fn close_fd(fd: RawFd) -> io::Result<()> {
+    let rc = unsafe { libc::close(fd) };
+    if rc < 0 {
+        return Err(last_err("close"));
     }
+    Ok(())
 }
 
 pub fn last_err(ctx: &str) -> io::Error {
@@ -101,7 +105,7 @@ pub fn last_err(ctx: &str) -> io::Error {
     )
 }
 
-pub fn create_listen_socket(port: u16) -> io::Result<RawFd> {
+pub fn create_listen_socket(port: u16, host: Ipv4Addr) -> io::Result<RawFd> {
     let fd = unsafe {
         // libc::SOCK_NONBLOCK here means the listening libc::socket is nonblocking.
         let fd = libc::socket(libc::AF_INET, libc::SOCK_STREAM | libc::SOCK_NONBLOCK, 0);
@@ -123,7 +127,7 @@ pub fn create_listen_socket(port: u16) -> io::Result<RawFd> {
         )
     };
     if rc < 0 {
-        close_fd(fd);
+        close_fd(fd)?;
         return Err(last_err("libc::setsockopt(SO_REUSEADDR)"));
     }
     // TODO: parse the address string to port and IP (NO NEED)
@@ -131,7 +135,7 @@ pub fn create_listen_socket(port: u16) -> io::Result<RawFd> {
         sin_family: libc::AF_INET as u16,
         sin_port: port.to_be(), // network byte order // TODO: pass the port (NO NEED)
         sin_addr: libc::in_addr {
-            s_addr: u32::from(Ipv4Addr::UNSPECIFIED).to_be(), // 0.0.0.0 // TODO: pass the host (NO NEED)
+            s_addr: u32::from(host).to_be(), // 0.0.0.0 // TODO: pass the host (NO NEED)
         },
         sin_zero: [0; 8],
     };
@@ -144,13 +148,13 @@ pub fn create_listen_socket(port: u16) -> io::Result<RawFd> {
         )
     };
     if rc < 0 {
-        close_fd(fd);
+        close_fd(fd)?;
         return Err(last_err("bind"));
     }
 
     let rc = unsafe { libc::listen(fd, 1024) };
     if rc < 0 {
-        close_fd(fd);
+        close_fd(fd)?;
         return Err(last_err("listen"));
     }
 
