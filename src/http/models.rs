@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, ffi::os_str::Display};
 
 use serde::Deserialize;
 
@@ -66,6 +66,14 @@ impl HttpMethod {
             other => HttpMethod::Unknown(other.to_string()),
         }
     }
+    pub fn to_string(&self) -> &str {
+        match self {
+            HttpMethod::Get => "GET",
+            HttpMethod::Post => "POST",
+            HttpMethod::Delete => "DELETE",
+            HttpMethod::Unknown(s) => s.as_str(),
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -89,4 +97,26 @@ pub struct Response {
     pub status: StatusCode,
     pub headers: HashMap<String, String>,
     pub body: Vec<u8>,
+}
+
+impl Response {
+    pub fn new(status: StatusCode, content_type: &str, body: Vec<u8>) -> Self {
+        let mut headers = HashMap::new();
+        headers.insert("Content-Length".to_string(), body.len().to_string());
+        headers.insert("Content-Type".to_string(), content_type.to_string());
+        Self {
+            version: "HTTP/1.1".to_string(),
+            status,
+            headers,
+            body,
+        }
+    }
+
+    pub fn new_not_found() -> Self {
+        Self::new(
+            StatusCode::NotFound,
+            "text/plain",
+            b"404 Not Found".to_vec(),
+        )
+    }
 }
