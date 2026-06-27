@@ -24,8 +24,8 @@
   - [ ] Real `GET` static file serving
   - [ ] Real `POST`
   - [ ] Real `DELETE`
-  - [ ] Correct status codes
-  - [ ] `405 Method Not Allowed`
+  - [x] Correct status codes
+  - [x] `405 Method Not Allowed`
 
 - Static files
   - [ ] Serve full websites
