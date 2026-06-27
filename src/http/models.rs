@@ -7,6 +7,7 @@ pub enum StatusCode {
     Created,
     #[allow(unused)]
     NoContent,
+    MovedPermanently,
     Found,
     BadRequest,
     NotFound,
@@ -23,6 +24,7 @@ impl StatusCode {
             StatusCode::BadRequest => 400,
             StatusCode::Created => 201,
             StatusCode::NoContent => 204,
+            StatusCode::MovedPermanently => 301,
             StatusCode::Found => 302,
             StatusCode::NotFound => 404,
             StatusCode::MethodNotAllowed => 405,
@@ -38,6 +40,7 @@ impl StatusCode {
             StatusCode::BadRequest => "Bad Request",
             StatusCode::Created => "Created",
             StatusCode::NoContent => "No Content",
+            StatusCode::MovedPermanently => "Moved Permanently",
             StatusCode::Found => "Found",
             StatusCode::NotFound => "Not Found",
             StatusCode::MethodNotAllowed => "Method Not Allowed",
@@ -46,6 +49,23 @@ impl StatusCode {
             StatusCode::VersionNotSupported => "HTTP Version Not Supported",
         }
         .to_string()
+    }
+
+    pub fn from_u16(code: u16) -> Option<Self> {
+        match code {
+            200 => Some(StatusCode::Ok),
+            201 => Some(StatusCode::Created),
+            204 => Some(StatusCode::NoContent),
+            301 => Some(StatusCode::MovedPermanently),
+            302 => Some(StatusCode::Found),
+            400 => Some(StatusCode::BadRequest),
+            404 => Some(StatusCode::NotFound),
+            405 => Some(StatusCode::MethodNotAllowed),
+            413 => Some(StatusCode::PayloadTooLarge),
+            500 => Some(StatusCode::InternalServerError),
+            505 => Some(StatusCode::VersionNotSupported),
+            _ => None,
+        }
     }
 }
 
