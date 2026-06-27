@@ -27,7 +27,7 @@ impl Server {
         })
     }
     pub fn new_router(&mut self, port: u16) -> Result<Router, std::io::Error> {
-        let router = Router::new(port, self.epfd);
+        let router = Router::new(port, self.epfd)?;
         Ok(router)
     }
 
@@ -41,27 +41,47 @@ impl Server {
                 let event = &self.events[i];
                 (event.u64 as RawFd, event.events)
             };
-            // find the router that has this fd as listen_fd
-            let router = self.routers.get_mut(&fd).expect("Router not found for fd");
-            router.handle_listen()?;
+            if let Some(router) = self.routers.get_mut(&fd) {
+                if should_drop(flags) {
+                    error!("listen socket error", "fd" => fd);
+                    continue;
+                }
+
+                if (flags & EPOLLIN as u32) != 0 {
+                    router.handle_listen()?;
+                }
+                continue;
+            }
+
+            let Some(router) = self
+                .routers
+                .values_mut()
+                .find(|router| router.conns.contains_key(&fd))
+            else {
+                error!("event for unknown fd", "fd" => fd);
+                continue;
+            };
 
             if should_drop(flags) {
                 router.drop_conn(fd)?;
                 continue;
             }
-            if (flags & EPOLLIN as u32) == 0 {
-                continue;
+            if (flags & EPOLLIN as u32) != 0 {
+                if let Err(e) = router.handle_client_readable(fd) {
+                    error!("read error", "fd" => fd, "error" => e);
+                    router.drop_conn(fd)?;
+                    continue;
+                }
             }
 
-            if let Err(e) = router.handle_client_readable(fd) {
-                error!("read error fd={fd}: {e}");
-                router.drop_conn(fd)?;
-                continue;
-            }
-            if let Err(e) = router.handle_client_writable(fd) {
-                error!("write error fd={fd}: {e}");
-                router.drop_conn(fd)?;
-                continue;
+            if router.conns.contains_key(&fd)
+                && ((flags & libc::EPOLLOUT as u32) != 0 || (flags & EPOLLIN as u32) != 0)
+            {
+                if let Err(e) = router.handle_client_writable(fd) {
+                    error!("write error", "fd" => fd, "error" => e);
+                    router.drop_conn(fd)?;
+                    continue;
+                }
             }
         }
 

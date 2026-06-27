@@ -42,12 +42,12 @@ enum ConnState {
     Responding,
 }
 impl Router {
-    pub fn new(port: u16, epfd: RawFd) -> Self {
-        // let epfd = create_epoll().unwrap();
-        let listen_fd = create_listen_socket(port, Ipv4Addr::UNSPECIFIED).unwrap(); // default
-        // to
-        // 0.0.0.0
-        return Self {
+    pub fn new(port: u16, epfd: RawFd) -> io::Result<Self> {
+        let listen_fd = create_listen_socket(port, Ipv4Addr::UNSPECIFIED)?;
+        let mask = (EPOLLIN | EPOLLERR | EPOLLHUP) as u32;
+        epoll_add(epfd, listen_fd, mask)?;
+
+        return Ok(Self {
             epfd,
 
             routes: HashMap::new(),
@@ -55,7 +55,7 @@ impl Router {
             conns: HashMap::new(),
             events: vec![unsafe { mem::zeroed() }; 128],
             port,
-        };
+        });
     }
     // we will add it similar to the go 1.22 style `GET /path`
     pub fn add_route(&mut self, meth_path: &str, handler: Handler) {
@@ -86,7 +86,7 @@ impl Router {
                 }
                 Ok(None) => break,
                 Err(e) => {
-                    error!("accept error: {e}");
+                    error!("accept error", "error" => e);
                     break;
                 }
             }
@@ -166,7 +166,7 @@ impl Router {
                 }
             }
 
-            if c.out_buf.is_empty() {
+            if matches!(c.state, ConnState::Responding) && c.out_buf.is_empty() {
                 should_close = true;
             }
         }
