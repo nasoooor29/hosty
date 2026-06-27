@@ -5,6 +5,7 @@ use crate::http::models::{HttpMethod, StatusCode};
 #[derive(Debug, Clone)]
 pub struct Data {
     pub body: Vec<u8>,
+    pub queryParams: HashMap<String, String>,
 }
 
 #[derive(Debug, Clone)]
@@ -53,12 +54,26 @@ impl Request {
             .unwrap_or(raw_path)
             .to_string();
 
+        // parse query parameters
+        let query_params = raw_path
+            .split_once('?')
+            .map(|(_, q)| {
+                q.split('&')
+                    .filter_map(|pair| pair.split_once('='))
+                    .map(|(k, v)| (k.to_string(), v.to_string()))
+                    .collect::<HashMap<String, String>>()
+            })
+            .unwrap_or_else(HashMap::new);
+
         Ok(Request {
             method: HttpMethod::from_str(method),
             path,
             version: version.to_string(),
             headers,
-            data: Data { body: Vec::new() },
+            data: Data {
+                body: Vec::new(),
+                queryParams: query_params,
+            },
         })
     }
 }
