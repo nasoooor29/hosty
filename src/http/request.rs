@@ -77,3 +77,66 @@ impl Request {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_method_path_version_headers_and_query_params() {
+        let request = Request::from_bytes(
+            b"GET /search?q=rust&page=1 HTTP/1.1\r\nHost: example.com\r\nAccept: */*\r\n\r\n",
+        )
+        .unwrap();
+
+        assert_eq!(request.method, HttpMethod::Get);
+        assert_eq!(request.path, "/search");
+        assert_eq!(request.version, "HTTP/1.1");
+        assert_eq!(request.headers.get("Host"), Some(&" example.com".to_string()));
+        assert_eq!(request.headers.get("Accept"), Some(&" */*".to_string()));
+        assert_eq!(request.data.queryParams.get("q"), Some(&"rust".to_string()));
+        assert_eq!(request.data.queryParams.get("page"), Some(&"1".to_string()));
+        assert!(request.data.body.is_empty());
+    }
+
+    #[test]
+    fn parses_requests_without_headers_or_query_params() {
+        let request = Request::from_bytes(b"DELETE /files/readme.txt HTTP/1.0\r\n\r\n").unwrap();
+
+        assert_eq!(request.method, HttpMethod::Delete);
+        assert_eq!(request.path, "/files/readme.txt");
+        assert_eq!(request.version, "HTTP/1.0");
+        assert!(request.headers.is_empty());
+        assert!(request.data.queryParams.is_empty());
+    }
+
+    #[test]
+    fn keeps_unknown_methods_in_request() {
+        let request = Request::from_bytes(b"PATCH /items HTTP/1.1\r\n\r\n").unwrap();
+
+        assert_eq!(request.method, HttpMethod::Unknown("PATCH".to_string()));
+    }
+
+    #[test]
+    fn rejects_invalid_utf8() {
+        let err = Request::from_bytes(&[0xff, 0xfe, 0xfd]).unwrap_err();
+
+        assert!(matches!(err, StatusCode::BadRequest));
+    }
+
+    #[test]
+    fn rejects_malformed_request_lines() {
+        let missing_version = Request::from_bytes(b"GET /\r\n\r\n").unwrap_err();
+        let extra_part = Request::from_bytes(b"GET / HTTP/1.1 unexpected\r\n\r\n").unwrap_err();
+
+        assert!(matches!(missing_version, StatusCode::BadRequest));
+        assert!(matches!(extra_part, StatusCode::BadRequest));
+    }
+
+    #[test]
+    fn rejects_unsupported_http_versions() {
+        let err = Request::from_bytes(b"GET / HTTP/2\r\n\r\n").unwrap_err();
+
+        assert!(matches!(err, StatusCode::VersionNotSupported));
+    }
+}
