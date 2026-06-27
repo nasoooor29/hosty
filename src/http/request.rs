@@ -5,7 +5,8 @@ use crate::http::models::{HttpMethod, StatusCode};
 #[derive(Debug, Clone)]
 pub struct Data {
     pub body: Vec<u8>,
-    pub queryParams: HashMap<String, String>,
+    pub query_params: HashMap<String, String>,
+    pub cookies: HashMap<String, String>,
 }
 
 #[derive(Debug, Clone)]
@@ -65,6 +66,16 @@ impl Request {
             })
             .unwrap_or_else(HashMap::new);
 
+        let cookies = headers
+            .get("Cookie")
+            .map(|cookie_header| {
+                cookie_header
+                    .split(';')
+                    .filter_map(|cookie| cookie.split_once('='))
+                    .map(|(k, v)| (k.trim().to_string(), v.trim().to_string()))
+                    .collect::<HashMap<String, String>>()
+            })
+            .unwrap_or_else(HashMap::new);
         Ok(Request {
             method: HttpMethod::from_str(method),
             path,
@@ -72,7 +83,8 @@ impl Request {
             headers,
             data: Data {
                 body: Vec::new(),
-                queryParams: query_params,
+                query_params,
+                cookies,
             },
         })
     }
@@ -92,10 +104,19 @@ mod tests {
         assert_eq!(request.method, HttpMethod::Get);
         assert_eq!(request.path, "/search");
         assert_eq!(request.version, "HTTP/1.1");
-        assert_eq!(request.headers.get("Host"), Some(&" example.com".to_string()));
+        assert_eq!(
+            request.headers.get("Host"),
+            Some(&" example.com".to_string())
+        );
         assert_eq!(request.headers.get("Accept"), Some(&" */*".to_string()));
-        assert_eq!(request.data.queryParams.get("q"), Some(&"rust".to_string()));
-        assert_eq!(request.data.queryParams.get("page"), Some(&"1".to_string()));
+        assert_eq!(
+            request.data.query_params.get("q"),
+            Some(&"rust".to_string())
+        );
+        assert_eq!(
+            request.data.query_params.get("page"),
+            Some(&"1".to_string())
+        );
         assert!(request.data.body.is_empty());
     }
 
@@ -107,7 +128,7 @@ mod tests {
         assert_eq!(request.path, "/files/readme.txt");
         assert_eq!(request.version, "HTTP/1.0");
         assert!(request.headers.is_empty());
-        assert!(request.data.queryParams.is_empty());
+        assert!(request.data.query_params.is_empty());
     }
 
     #[test]
