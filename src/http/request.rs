@@ -129,6 +129,42 @@ mod tests {
         assert_eq!(request.version, "HTTP/1.0");
         assert!(request.headers.is_empty());
         assert!(request.data.query_params.is_empty());
+        assert!(request.data.cookies.is_empty());
+    }
+
+    #[test]
+    fn parses_cookies_from_cookie_header() {
+        let request = Request::from_bytes(
+            b"GET /dashboard HTTP/1.1\r\nCookie: session=abc123; theme=dark; user_id=42\r\n\r\n",
+        )
+        .unwrap();
+
+        assert_eq!(request.data.cookies.get("session"), Some(&"abc123".to_string()));
+        assert_eq!(request.data.cookies.get("theme"), Some(&"dark".to_string()));
+        assert_eq!(request.data.cookies.get("user_id"), Some(&"42".to_string()));
+    }
+
+    #[test]
+    fn trims_cookie_names_and_values() {
+        let request = Request::from_bytes(
+            b"GET / HTTP/1.1\r\nCookie: session = abc123 ; theme = dark \r\n\r\n",
+        )
+        .unwrap();
+
+        assert_eq!(request.data.cookies.get("session"), Some(&"abc123".to_string()));
+        assert_eq!(request.data.cookies.get("theme"), Some(&"dark".to_string()));
+    }
+
+    #[test]
+    fn ignores_malformed_cookie_segments() {
+        let request = Request::from_bytes(
+            b"GET / HTTP/1.1\r\nCookie: session=abc123; invalid; theme=dark\r\n\r\n",
+        )
+        .unwrap();
+
+        assert_eq!(request.data.cookies.len(), 2);
+        assert_eq!(request.data.cookies.get("session"), Some(&"abc123".to_string()));
+        assert_eq!(request.data.cookies.get("theme"), Some(&"dark".to_string()));
     }
 
     #[test]
