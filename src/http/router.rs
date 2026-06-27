@@ -1,20 +1,23 @@
 use std::{
     collections::HashMap,
-    io, mem,
+    io,
     net::Ipv4Addr,
     os::fd::RawFd,
     time::{Duration, Instant},
 };
 
-use libc::{EPOLLERR, EPOLLHUP, EPOLLIN, EPOLLOUT, EPOLLRDHUP, epoll_event};
+use libc::{EPOLLERR, EPOLLHUP, EPOLLIN, EPOLLOUT, EPOLLRDHUP};
 
 use crate::{
     error,
     http::{models::StatusCode, request::Request, response::Response},
     info,
-    utils::helpers::{
-        accept_nonblocking, close_fd, create_listen_socket, epoll_add, epoll_del, epoll_mod,
-        recv_nonblocking, send_nonblocking,
+    utils::{
+        helpers::{
+            accept_nonblocking, close_fd, create_listen_socket, epoll_add, epoll_del, epoll_mod,
+            recv_nonblocking, send_nonblocking,
+        },
+        pages::DEFAULT_PAGES,
     },
 };
 
@@ -22,9 +25,9 @@ pub type Handler = fn(&Request) -> Response;
 
 pub struct Router {
     pub routes: HashMap<String, Handler>,
+    pub pages: HashMap<StatusCode, &'static [u8]>,
     pub listen_fd: i32,
     pub conns: HashMap<RawFd, Conn>,
-    pub events: Vec<epoll_event>,
     request_timeout: Duration,
     body_size_limit: usize,
     pub port: u16,
@@ -61,9 +64,9 @@ impl Router {
             body_size_limit,
 
             routes: HashMap::new(),
+            pages: HashMap::new(),
             listen_fd,
             conns: HashMap::new(),
-            events: vec![unsafe { mem::zeroed() }; 128],
             port,
         });
     }
@@ -71,6 +74,17 @@ impl Router {
     pub fn add_route(&mut self, meth_path: &str, handler: Handler) {
         self.routes.insert(meth_path.to_string(), handler);
     }
+
+    fn error_response_from_pages(
+        pages: &HashMap<StatusCode, &'static [u8]>,
+        status: StatusCode,
+    ) -> Response {
+        match pages.get(&status).or_else(|| DEFAULT_PAGES.get(&status)) {
+            Some(body) => Response::new(status, "text/html; charset=utf-8", body.to_vec()),
+            None => Response::error_response(status),
+        }
+    }
+
     pub fn handle(&self, req: &Request) -> Response {
         let meth_path = format!("{} {}", req.method.to_string(), req.path);
         match self.routes.get(&meth_path) {
@@ -81,11 +95,14 @@ impl Router {
                     let parts: Vec<&str> = route.split_whitespace().collect();
 
                     if parts.len() == 2 && parts[1] == req.path {
-                        return Response::error_response(StatusCode::MethodNotAllowed);
+                        return Self::error_response_from_pages(
+                            &self.pages,
+                            StatusCode::MethodNotAllowed,
+                        );
                     }
                 }
 
-                Response::error_response(StatusCode::NotFound)
+                Self::error_response_from_pages(&self.pages, StatusCode::NotFound)
             }
         }
     }
@@ -143,7 +160,7 @@ impl Router {
                         Ok(Some(complete_len)) => complete_len,
                         Ok(None) => return Ok(()),
                         Err(status) => {
-                            let response = Response::error_response(status);
+                            let response = Self::error_response_from_pages(&self.pages, status);
                             c.out_buf.extend_from_slice(&response.to_bytes());
                             c.state = ConnState::Responding;
 
@@ -162,7 +179,7 @@ impl Router {
                             info!("request", "method" => req.method.to_string(), "path" => req.path.clone());
                             self.handle(&req)
                         }
-                        Err(status) => Response::error_response(status),
+                        Err(status) => Self::error_response_from_pages(&self.pages, status),
                     };
 
                     let c = self

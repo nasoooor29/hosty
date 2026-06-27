@@ -35,7 +35,7 @@
   - [ ] File upload/download integrity
 
 - Error handling
-  - [ ] Default pages for `400`, `403`, `404`, `405`, `413`, `500`
+  - [x] Default pages for `400`, `403`, `404`, `405`, `413`, `500`
   - [ ] Custom error pages from config
 
 - Cookies and sessions
