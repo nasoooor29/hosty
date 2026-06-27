@@ -31,6 +31,14 @@ impl Response {
         Self::new(status, "text/plain", text.as_bytes().to_vec())
     }
 
+    pub fn redirect(location: &str) -> Self {
+        let mut response = Self::new(StatusCode::Found, "text/plain", Vec::new());
+        response
+            .headers
+            .insert("Location".to_string(), location.to_string());
+        response
+    }
+
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut out = Vec::new();
         let status_line = format!(
@@ -49,5 +57,22 @@ impl Response {
         out.extend_from_slice(b"\r\n");
         out.extend_from_slice(&self.body);
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn redirect_sets_found_status_and_location_header() {
+        let response = Response::redirect("/");
+
+        assert_eq!(response.status, StatusCode::Found);
+        assert_eq!(response.headers.get("Location"), Some(&"/".to_string()));
+        assert_eq!(
+            response.headers.get("Content-Length"),
+            Some(&"0".to_string())
+        );
     }
 }

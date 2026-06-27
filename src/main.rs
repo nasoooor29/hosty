@@ -12,6 +12,7 @@ fn main() -> Result<(), std::io::Error> {
         let data = String::from_utf8_lossy(&r.data.body);
         Response::text_response(StatusCode::Ok, &format!("Received: {}", data))
     });
+    r1.add_route("GET /redirect", |_r| Response::redirect("/"));
     server.print_routes();
 
     info!("Server listening on port 8080");

@@ -3,8 +3,11 @@ use serde::Deserialize;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum StatusCode {
     Ok,
+    #[allow(unused)]
     Created,
+    #[allow(unused)]
     NoContent,
+    Found,
     BadRequest,
     NotFound,
     MethodNotAllowed,
@@ -20,6 +23,7 @@ impl StatusCode {
             StatusCode::BadRequest => 400,
             StatusCode::Created => 201,
             StatusCode::NoContent => 204,
+            StatusCode::Found => 302,
             StatusCode::NotFound => 404,
             StatusCode::MethodNotAllowed => 405,
             StatusCode::PayloadTooLarge => 413,
@@ -34,6 +38,7 @@ impl StatusCode {
             StatusCode::BadRequest => "Bad Request",
             StatusCode::Created => "Created",
             StatusCode::NoContent => "No Content",
+            StatusCode::Found => "Found",
             StatusCode::NotFound => "Not Found",
             StatusCode::MethodNotAllowed => "Method Not Allowed",
             StatusCode::PayloadTooLarge => "Payload Too Large",
@@ -60,9 +65,6 @@ impl HttpMethod {
             "DELETE" => HttpMethod::Delete,
             other => HttpMethod::Unknown(other.to_string()),
         }
-    }
-    pub fn list() -> Vec<HttpMethod> {
-        vec![HttpMethod::Get, HttpMethod::Post, HttpMethod::Delete]
     }
     pub fn to_string(&self) -> &str {
         match self {

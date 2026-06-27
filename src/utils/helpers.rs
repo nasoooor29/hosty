@@ -195,6 +195,3 @@ pub fn epoll_wait_blocking(epfd: RawFd, events: &mut [epoll_event]) -> io::Resul
         return Ok(n as usize);
     }
 }
-pub fn has_flag(flags: u32, flag: u32) -> bool {
-    flags & flag != 0
-}

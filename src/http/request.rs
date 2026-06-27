@@ -6,7 +6,9 @@ use crate::utils::requests::find_header_end;
 #[derive(Debug, Clone)]
 pub struct Data {
     pub body: Vec<u8>,
+    #[allow(dead_code)]
     pub query_params: HashMap<String, String>,
+    #[allow(dead_code)]
     pub cookies: HashMap<String, String>,
 }
 
@@ -15,7 +17,9 @@ pub struct Request {
     pub method: HttpMethod,
     pub path: String,
     // pub query: String,
+    #[allow(dead_code)]
     pub version: String,
+    #[allow(dead_code)]
     pub headers: HashMap<String, String>,
     pub data: Data,
 }
