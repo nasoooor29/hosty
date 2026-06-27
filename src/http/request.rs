@@ -18,7 +18,7 @@ pub struct Data {
 pub struct Request {
     pub method: HttpMethod,
     pub path: String,
-    // pub query: String,
+    pub query: String,
     #[allow(dead_code)]
     pub version: String,
     #[allow(dead_code)]
@@ -94,11 +94,10 @@ impl Request {
             }
         }
 
-        let path = raw_path
+        let (path, query) = raw_path
             .split_once('?')
-            .map(|(p, _)| p)
-            .unwrap_or(raw_path)
-            .to_string();
+            .map(|(p, q)| (p.to_string(), q.to_string()))
+            .unwrap_or_else(|| (raw_path.to_string(), String::new()));
 
         // parse query parameters
         let query_params = raw_path
@@ -151,6 +150,7 @@ impl Request {
         Ok(Request {
             method: HttpMethod::from_str(method),
             path,
+            query,
             version: version.to_string(),
             headers,
             data: Data {

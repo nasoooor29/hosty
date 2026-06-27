@@ -40,6 +40,7 @@ mod tests {
         let request = Request {
             method: HttpMethod::Get,
             path: "/redirect".to_string(),
+            query: String::new(),
             version: "HTTP/1.1".to_string(),
             headers: HashMap::new(),
             data: Data {

@@ -1,4 +1,5 @@
 use crate::{
+    handlers::cgi::{CgiConfig, handler as cgi_handler},
     handlers::redirect::{RedirectConfig, handler as redirect_handler},
     http::{models::StatusCode, response::Response, server::Server},
 };
@@ -21,6 +22,20 @@ fn main() -> Result<(), std::io::Error> {
         redirect_handler(RedirectConfig {
             status_code: 301,
             target: "http://127.0.0.1:8080/".to_string(),
+        }),
+    );
+    r1.add_route(
+        "GET /cgi",
+        cgi_handler(CgiConfig {
+            script_path: "./www/cgi/index.py".to_string(),
+            cgi_interpreter: "/usr/bin/python3".to_string(),
+        }),
+    );
+    r1.add_route(
+        "POST /cgi",
+        cgi_handler(CgiConfig {
+            script_path: "./www/cgi/index.py".to_string(),
+            cgi_interpreter: "/usr/bin/python3".to_string(),
         }),
     );
     server.print_routes();
