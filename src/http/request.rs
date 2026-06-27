@@ -245,6 +245,8 @@ fn find_crlf(buf: &[u8]) -> Option<usize> {
 mod tests {
     use super::*;
 
+    const BODY_SIZE_LIMIT: usize = 1024;
+
     #[test]
     fn parses_method_path_version_headers_and_query_params() {
         let request = Request::from_bytes(
@@ -285,9 +287,11 @@ mod tests {
 
     #[test]
     fn detects_incomplete_content_length_body() {
-        let len =
-            Request::complete_len(b"POST /upload HTTP/1.1\r\nContent-Length: 11\r\n\r\nhello")
-                .unwrap();
+        let len = Request::complete_len(
+            b"POST /upload HTTP/1.1\r\nContent-Length: 11\r\n\r\nhello",
+            BODY_SIZE_LIMIT,
+        )
+        .unwrap();
 
         assert_eq!(len, None);
     }
@@ -296,10 +300,22 @@ mod tests {
     fn detects_complete_content_length_body() {
         let len = Request::complete_len(
             b"POST /upload HTTP/1.1\r\nContent-Length: 11\r\n\r\nhello worldextra",
+            BODY_SIZE_LIMIT,
         )
         .unwrap();
 
         assert_eq!(len, Some(56));
+    }
+
+    #[test]
+    fn rejects_content_length_over_body_size_limit() {
+        let err = Request::complete_len(
+            b"POST /upload HTTP/1.1\r\nContent-Length: 11\r\n\r\nhello world",
+            10,
+        )
+        .unwrap_err();
+
+        assert!(matches!(err, StatusCode::PayloadTooLarge));
     }
 
     #[test]
@@ -316,6 +332,7 @@ mod tests {
     fn detects_incomplete_chunked_body() {
         let len = Request::complete_len(
             b"POST /upload HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n6\r\n wor",
+            BODY_SIZE_LIMIT,
         )
         .unwrap();
 
@@ -326,10 +343,22 @@ mod tests {
     fn detects_complete_chunked_body() {
         let len = Request::complete_len(
             b"POST /upload HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n6\r\n world\r\n0\r\n\r\nextra",
+            BODY_SIZE_LIMIT,
         )
         .unwrap();
 
         assert_eq!(len, Some(79));
+    }
+
+    #[test]
+    fn rejects_chunked_body_over_body_size_limit() {
+        let err = Request::complete_len(
+            b"POST /upload HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n",
+            10,
+        )
+        .unwrap_err();
+
+        assert!(matches!(err, StatusCode::PayloadTooLarge));
     }
 
     #[test]
