@@ -9,6 +9,9 @@ use crate::{
     utils::helpers::{create_epoll, epoll_wait_blocking, should_drop},
 };
 
+const DEFAULT_REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+const DEFAULT_BODY_SIZE_LIMIT: usize = 1024 * 1;
+
 // the server can have many routers inside it
 // each router will have listen to one port
 // each router will have many routes inside it
@@ -27,7 +30,12 @@ impl Server {
         })
     }
     pub fn new_router(&mut self, port: u16) -> Result<&mut Router, std::io::Error> {
-        let router = Router::new(port, self.epfd, Duration::from_secs(30))?;
+        let router = Router::new(
+            port,
+            self.epfd,
+            DEFAULT_REQUEST_TIMEOUT,
+            DEFAULT_BODY_SIZE_LIMIT,
+        )?;
         let listen_fd = router.listen_fd;
 
         self.routers.insert(listen_fd, router);

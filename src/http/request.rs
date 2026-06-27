@@ -21,7 +21,7 @@ pub struct Request {
 }
 
 impl Request {
-    pub fn complete_len(buf: &[u8]) -> Result<Option<usize>, StatusCode> {
+    pub fn complete_len(buf: &[u8], body_size_limit: usize) -> Result<Option<usize>, StatusCode> {
         let Some(header_end) = find_header_end(buf) else {
             return Ok(None);
         };
@@ -33,7 +33,7 @@ impl Request {
             .map(|value| value.to_ascii_lowercase().contains("chunked"))
             .unwrap_or(false)
         {
-            return decode_chunked_body(body)
+            return decode_chunked_body(body, Some(body_size_limit))
                 .map(|decoded| decoded.map(|(_, consumed)| header_end + consumed));
         }
 
@@ -46,6 +46,10 @@ impl Request {
             })
             .transpose()?
             .unwrap_or(0);
+
+        if content_length > body_size_limit {
+            return Err(StatusCode::PayloadTooLarge);
+        }
 
         if body.len() < content_length {
             Ok(None)
@@ -117,7 +121,7 @@ impl Request {
             .map(|value| value.to_ascii_lowercase().contains("chunked"))
             .unwrap_or(false)
         {
-            decode_chunked_body(body_bytes)?
+            decode_chunked_body(body_bytes, None)?
                 .map(|(body, _)| body)
                 .ok_or(StatusCode::BadRequest)?
         } else {
@@ -178,7 +182,10 @@ fn header_value<'a>(headers: &'a HashMap<String, String>, name: &str) -> Option<
         .map(|(_, value)| value.as_str())
 }
 
-fn decode_chunked_body(buf: &[u8]) -> Result<Option<(Vec<u8>, usize)>, StatusCode> {
+fn decode_chunked_body(
+    buf: &[u8],
+    body_size_limit: Option<usize>,
+) -> Result<Option<(Vec<u8>, usize)>, StatusCode> {
     let mut body = Vec::new();
     let mut pos = 0;
 
@@ -210,6 +217,13 @@ fn decode_chunked_body(buf: &[u8]) -> Result<Option<(Vec<u8>, usize)>, StatusCod
         }
 
         let chunk_end = data_start.checked_add(size).ok_or(StatusCode::BadRequest)?;
+        if body_size_limit
+            .map(|limit| body.len().saturating_add(size) > limit)
+            .unwrap_or(false)
+        {
+            return Err(StatusCode::PayloadTooLarge);
+        }
+
         if buf.len() < chunk_end + 2 {
             return Ok(None);
         }

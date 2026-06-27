@@ -8,6 +8,10 @@ fn main() -> Result<(), std::io::Error> {
     r1.add_route("GET /", |_r| {
         Response::text_response(StatusCode::Ok, "Hello, world!")
     });
+    r1.add_route("POST /upload", |r| {
+        let data = String::from_utf8_lossy(&r.data.body);
+        Response::text_response(StatusCode::Ok, &format!("Received: {}", data))
+    });
     server.print_routes();
 
     info!("Server listening on port 8080");

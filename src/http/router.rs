@@ -26,6 +26,7 @@ pub struct Router {
     pub conns: HashMap<RawFd, Conn>,
     pub events: Vec<epoll_event>,
     request_timeout: Duration,
+    body_size_limit: usize,
     pub port: u16,
     epfd: RawFd,
 }
@@ -44,7 +45,12 @@ enum ConnState {
     Responding,
 }
 impl Router {
-    pub fn new(port: u16, epfd: RawFd, timeout: Duration) -> io::Result<Self> {
+    pub fn new(
+        port: u16,
+        epfd: RawFd,
+        timeout: Duration,
+        body_size_limit: usize,
+    ) -> io::Result<Self> {
         let listen_fd = create_listen_socket(port, Ipv4Addr::UNSPECIFIED)?;
         let mask = (EPOLLIN | EPOLLERR | EPOLLHUP) as u32;
         epoll_add(epfd, listen_fd, mask)?;
@@ -52,6 +58,7 @@ impl Router {
         return Ok(Self {
             epfd,
             request_timeout: timeout,
+            body_size_limit,
 
             routes: HashMap::new(),
             listen_fd,
@@ -75,7 +82,7 @@ impl Router {
 
                     if parts.len() == 2 && parts[1] == req.path {
                         return Response::error_response(StatusCode::MethodNotAllowed);
-                   }
+                    }
                 }
 
                 Response::error_response(StatusCode::NotFound)
@@ -131,7 +138,8 @@ impl Router {
                         return Ok(());
                     }
 
-                    let complete_len = match Request::complete_len(&c.in_buf) {
+                    let complete_len = match Request::complete_len(&c.in_buf, self.body_size_limit)
+                    {
                         Ok(Some(complete_len)) => complete_len,
                         Ok(None) => return Ok(()),
                         Err(status) => {
