@@ -15,7 +15,6 @@ fn main() -> Result<(), std::io::Error> {
     server.print_routes();
 
     info!("Server listening on port 8080");
-    loop {
-        server.listen_and_serve()?;
-    }
+    server.listen_and_serve()?;
+    Ok(())
 }

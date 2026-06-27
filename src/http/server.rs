@@ -45,8 +45,16 @@ impl Server {
             .get_mut(&listen_fd)
             .expect("router was just inserted"))
     }
-
     pub fn listen_and_serve(&mut self) -> Result<(), std::io::Error> {
+        for router in self.routers.values_mut() {
+            info!("Router listening on port", "port" => router.port.to_string());
+        }
+        loop {
+            self.serve()?;
+        }
+    }
+
+    fn serve(&mut self) -> Result<(), std::io::Error> {
         let n = epoll_wait_blocking(self.epfd, &mut self.events)?;
         for i in 0..n {
             let (fd, flags) = {
