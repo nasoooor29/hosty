@@ -1,0 +1,61 @@
+[
+  {
+    "listen": 8080,
+    "server_name": "localhost",
+    "host": "127.0.0.1",
+    "client_max_body_size": "10M",
+    "error_page": {
+      "400": "src/http/pages/400.html",
+      "404": "src/http/pages/404.html",
+      "405": "src/http/pages/405.html",
+      "413": "src/http/pages/413.html",
+      "500": "src/http/pages/500.html"
+    },
+    "routes": [
+      {
+        "type": "static",
+        "path": "/",
+        "methods": ["GET", "POST"],
+        "root": "./www",
+        "index": "index.html",
+        "directory_listing": false
+      },
+      {
+        "type": "static",
+        "path": "/uploads",
+        "methods": ["GET", "POST", "DELETE"],
+        "root": "./www/uploads",
+        "directory_listing": true
+      },
+      {
+        "type": "redirect",
+        "path": "/redirect",
+        "methods": ["GET"],
+        "status_code": 301,
+        "target": "http://127.0.0.1:8080/"
+      },
+      {
+        "type": "cgi",
+        "path": "/cgi",
+        "methods": ["GET", "POST"],
+        "script_path": "./www/cgi/index.py",
+        "cgi_interpreter": "/usr/bin/python3"
+      }
+    ]
+  },
+  {
+    "listen": 8081,
+    "server_name": "localhost",
+    "host": "127.0.0.1",
+    "client_max_body_size": "10M",
+    "routes": [
+      {
+        "type": "cgi",
+        "path": "/cgi",
+        "methods": ["GET", "POST"],
+        "script_path": "./www/cgi/bash-test.sh",
+        "cgi_interpreter": "/usr/bin/bash"
+      }
+    ]
+  }
+]

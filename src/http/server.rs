@@ -1,8 +1,9 @@
-use std::{collections::HashMap, mem, os::fd::RawFd, time::Duration};
+use std::{collections::HashMap, io, mem, os::fd::RawFd, path::Path, time::Duration};
 
 use libc::EPOLLIN;
 
 use crate::{
+    config::{load_config_file, validate_unique_ports},
     error,
     http::router::Router,
     info,
@@ -29,6 +30,22 @@ impl Server {
             routers: HashMap::new(),
         })
     }
+
+    pub fn from_config_file(path: impl AsRef<Path>) -> io::Result<Self> {
+        let configs = load_config_file(path)?;
+        validate_unique_ports(&configs)?;
+
+        let mut server = Self::new()?;
+        for config in configs {
+            let router = Router::from_config(config, server.epfd, DEFAULT_REQUEST_TIMEOUT)?;
+            let listen_fd = router.listen_fd;
+            server.routers.insert(listen_fd, router);
+        }
+
+        Ok(server)
+    }
+
+    #[allow(dead_code)]
     pub fn new_router(&mut self, port: u16) -> Result<&mut Router, std::io::Error> {
         let router = Router::new(
             port,
@@ -47,7 +64,7 @@ impl Server {
     }
     pub fn listen_and_serve(&mut self) -> Result<(), std::io::Error> {
         for router in self.routers.values_mut() {
-            info!("Router listening on port", "port" => router.port.to_string());
+            info!("Router listening", "host" => router.host.clone(), "port" => router.port.to_string(), "server_name" => router.server_name.clone());
         }
         loop {
             self.serve()?;
@@ -114,7 +131,7 @@ impl Server {
 
     pub fn print_routes(&self) {
         for (_, router) in &self.routers {
-            info!("Router", "port"=> router.port.to_string(), "routes_count"=> router.routes.len().to_string(), "listen_fd"=> router.listen_fd.to_string());
+            info!("Router", "host"=> router.host.clone(), "port"=> router.port.to_string(), "server_name"=> router.server_name.clone(), "routes_count"=> router.routes.len().to_string(), "listen_fd"=> router.listen_fd.to_string());
             for route in router.routes.keys() {
                 info!("", "route"=> route);
             }

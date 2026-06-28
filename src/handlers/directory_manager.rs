@@ -11,12 +11,15 @@ use crate::http::{models::StatusCode, request::Request, response::Response, rout
 pub struct DirectoryManagerConfig {
     pub path: String,
     pub root: String,
+    #[serde(default)]
+    pub index: Option<String>,
     pub directory_listing: bool,
 }
 
 pub fn handler(config: DirectoryManagerConfig) -> Handler {
     let mount_path = normalize_mount_path(&config.path);
     let root = PathBuf::from(config.root);
+    let index = config.index;
     let directory_listing = config.directory_listing;
 
     Box::new(move |request| {
@@ -25,7 +28,7 @@ pub fn handler(config: DirectoryManagerConfig) -> Handler {
         };
 
         match request.method.to_string() {
-            "GET" => handle_get(&target, directory_listing),
+            "GET" => handle_get(&target, index.as_deref(), directory_listing),
             "POST" => handle_post(request, &target),
             "DELETE" => handle_delete(&target),
             _ => Response::error_response(StatusCode::MethodNotAllowed),
@@ -33,7 +36,7 @@ pub fn handler(config: DirectoryManagerConfig) -> Handler {
     })
 }
 
-fn handle_get(target: &Path, directory_listing: bool) -> Response {
+fn handle_get(target: &Path, index: Option<&str>, directory_listing: bool) -> Response {
     if target.is_file() {
         return match fs::read(target) {
             Ok(body) => Response::new(StatusCode::Ok, content_type(target), body),
@@ -42,6 +45,16 @@ fn handle_get(target: &Path, directory_listing: bool) -> Response {
     }
 
     if target.is_dir() {
+        if let Some(index) = index {
+            let index_target = target.join(index);
+            if index_target.is_file() {
+                return match fs::read(&index_target) {
+                    Ok(body) => Response::new(StatusCode::Ok, content_type(&index_target), body),
+                    Err(_) => Response::error_response(StatusCode::InternalServerError),
+                };
+            }
+        }
+
         if !directory_listing {
             return Response::error_response(StatusCode::Forbidden);
         }
@@ -241,6 +254,7 @@ mod tests {
         let handler = handler(DirectoryManagerConfig {
             path: "/uploads".to_string(),
             root: root.to_string_lossy().into_owned(),
+            index: None,
             directory_listing: true,
         });
 
@@ -257,6 +271,7 @@ mod tests {
         let handler = handler(DirectoryManagerConfig {
             path: "/uploads".to_string(),
             root: root.to_string_lossy().into_owned(),
+            index: None,
             directory_listing: true,
         });
 
@@ -271,6 +286,7 @@ mod tests {
         let handler = handler(DirectoryManagerConfig {
             path: "/uploads".to_string(),
             root: root.to_string_lossy().into_owned(),
+            index: None,
             directory_listing: true,
         });
 

@@ -9,7 +9,13 @@ use std::{
 use libc::{EPOLLERR, EPOLLHUP, EPOLLIN, EPOLLOUT, EPOLLRDHUP};
 
 use crate::{
+    config::{RouteConfig, ServerConfig},
     error,
+    handlers::{
+        cgi::{CgiConfig, handler as cgi_handler},
+        directory_manager::{DirectoryManagerConfig, handler as directory_manager_handler},
+        redirect::{RedirectConfig, handler as redirect_handler},
+    },
     http::{
         models::StatusCode,
         request::Request,
@@ -30,7 +36,9 @@ pub type Handler = Box<dyn Fn(&Request) -> Response + Send + Sync + 'static>;
 
 pub struct Router {
     pub routes: HashMap<String, Handler>,
-    pub pages: HashMap<StatusCode, &'static [u8]>,
+    pub pages: HashMap<StatusCode, Vec<u8>>,
+    pub server_name: String,
+    pub host: String,
     pub listen_fd: i32,
     pub conns: HashMap<RawFd, Conn>,
     request_timeout: Duration,
@@ -72,10 +80,85 @@ impl Router {
 
             routes: HashMap::new(),
             pages: HashMap::new(),
+            server_name: "localhost".to_string(),
+            host: "0.0.0.0".to_string(),
             listen_fd,
             conns: HashMap::new(),
             port,
         });
+    }
+
+    pub fn from_config(config: ServerConfig, epfd: RawFd, timeout: Duration) -> io::Result<Self> {
+        let body_size_limit = config.body_size_limit()?;
+        let pages = config.load_error_pages()?;
+        let mut router = Self::new(config.listen, epfd, timeout, body_size_limit)?;
+
+        router.pages = pages;
+        router.server_name = config.server_name;
+        router.host = config.host;
+        for route in config.routes {
+            router.add_config_route(route)?;
+        }
+
+        Ok(router)
+    }
+
+    fn add_config_route(&mut self, route: RouteConfig) -> io::Result<()> {
+        match route {
+            RouteConfig::Static {
+                path,
+                methods,
+                root,
+                index,
+                directory_listing,
+            } => {
+                let config = DirectoryManagerConfig {
+                    path: path.clone(),
+                    root,
+                    index,
+                    directory_listing,
+                };
+                for method in methods {
+                    self.add_route(
+                        &format!("{} {}", method, route_key_path(&path)),
+                        directory_manager_handler(config.clone()),
+                    );
+                }
+            }
+            RouteConfig::Redirect {
+                path,
+                methods,
+                status_code,
+                target,
+            } => {
+                let config = RedirectConfig {
+                    status_code,
+                    target,
+                };
+                for method in methods {
+                    self.add_route(
+                        &format!("{} {}", method, path),
+                        redirect_handler(config.clone()),
+                    );
+                }
+            }
+            RouteConfig::Cgi {
+                path,
+                methods,
+                script_path,
+                cgi_interpreter,
+            } => {
+                let config = CgiConfig {
+                    script_path,
+                    cgi_interpreter,
+                };
+                for method in methods {
+                    self.add_route(&format!("{} {}", method, path), cgi_handler(config.clone()));
+                }
+            }
+        }
+
+        Ok(())
     }
     // we will add it similar to the go 1.22 style `GET /path`
     pub fn add_route<F>(&mut self, meth_path: &str, handler: F)
@@ -86,7 +169,7 @@ impl Router {
     }
 
     fn error_response_from_pages(
-        pages: &HashMap<StatusCode, &'static [u8]>,
+        pages: &HashMap<StatusCode, Vec<u8>>,
         status: StatusCode,
     ) -> Response {
         match pages.get(&status).or_else(|| DEFAULT_PAGES.get(&status)) {
@@ -100,6 +183,7 @@ impl Router {
         req.data.session_id = Some(session.id.clone());
 
         let mut response = self.route_response(req);
+        self.apply_custom_error_page(&mut response);
         if session.created {
             let max_age = self.session_vault.ttl.as_secs().to_string();
             response.add_cookie(
@@ -149,6 +233,26 @@ impl Router {
                 Self::error_response_from_pages(&self.pages, StatusCode::NotFound)
             }
         }
+    }
+
+    fn apply_custom_error_page(&self, response: &mut Response) {
+        if response.status.code() < 400 {
+            return;
+        }
+
+        let Some(body) = self.pages.get(&response.status) else {
+            return;
+        };
+
+        response.body = body.clone();
+        response.headers.insert(
+            "Content-Type".to_string(),
+            "text/html; charset=utf-8".to_string(),
+        );
+        response.headers.insert(
+            "Content-Length".to_string(),
+            response.body.len().to_string(),
+        );
     }
 
     pub fn handle_listen(self: &mut Self) -> Result<(), std::io::Error> {
@@ -316,4 +420,12 @@ fn route_path_matches(route_path: &str, path: &str) -> bool {
 
     let dir_path = route_path.trim_end_matches('/');
     path == dir_path || path.starts_with(route_path)
+}
+
+fn route_key_path(path: &str) -> String {
+    if path == "/" || path.ends_with('/') {
+        path.to_string()
+    } else {
+        format!("{path}/")
+    }
 }
