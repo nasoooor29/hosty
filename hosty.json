@@ -55,6 +55,14 @@
         "methods": ["GET", "POST"],
         "script_path": "./www/cgi/bash-test.sh",
         "cgi_interpreter": "/usr/bin/bash"
+      },
+
+      {
+        "type": "static",
+        "path": "/",
+        "methods": ["GET"],
+        "root": "./www/cobra.dev",
+        "index": "index.html"
       }
     ]
   }

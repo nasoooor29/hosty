@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en-us" data-theme="winter">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building a 12-Factor App with Viper Integration | Cobra: A Commander for Modern CLI Apps</title>
+
+
+
+
+
+  
+    
+      <link rel="stylesheet" href="../../../css/main.a036e6954f0228dce8c3380d73f8019b39ec8d9a181d731d8da966f04fb0ff3c.css" integrity="sha256-oDbmlU8CKNzowzgNc/gBmznsjZoYHXMdjalm8E&#43;w/zw=" crossorigin="anonymous">
+    
+  
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  const themeController = document.querySelector('.theme-controller');
+  const htmlElement = document.documentElement;
+  
+  if (themeController) {
+    
+    const savedTheme = localStorage.getItem('theme') || 'winter';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    
+    
+    themeController.checked = savedTheme === 'night';
+    
+    
+    themeController.addEventListener('change', function() {
+      const newTheme = this.checked ? 'night' : 'winter';
+      htmlElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    });
+  }
+});
+</script>
+    
+<meta name="description" content="A prescriptive pattern for enterprise-ready Cobra CLIs that load configuration from files, env, and flags using Viper.">
+
+<meta property="og:title" content="Building a 12-Factor App with Viper Integration">
+<meta property="og:description" content="A prescriptive pattern for enterprise-ready Cobra CLIs that load configuration from files, env, and flags using Viper.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cobra.dev/docs/tutorials/12-factor-app/">
+
+</head>
+<body class="min-h-screen flex flex-col">
+  <header>
+    <div class="navbar fixed top-0 left-0 right-0 z-50 w-full bg-base-100 border-b border-base-300">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+      </div>
+      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z- p-2 shadow bg-base-100 rounded-box w-52">
+        
+          <li><a href="../../index.html">Documentation</a></li>
+        
+          <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+          <li><a href="../../../blog/index.html">Blog</a></li>
+        
+          <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+          <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      </ul>
+    </div>
+    <a href="../../../index.html" class="btn btn-ghost text-xl">
+      <img src="../../../images/logos/cobra-mascot.png" 
+           alt="Cobra Mascot" 
+           class="h-8 w-auto" />
+      <span class="ml-2">Cobra</span>
+    </a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+        <li><a href="../../index.html">Documentation</a></li>
+        
+      
+        
+        <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+      
+        
+        <li><a href="../../../blog/index.html">Blog</a></li>
+        
+      
+        
+      
+        
+      
+    </ul>
+  </div>
+  <div class="navbar-end hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+      
+        
+      
+        
+      
+        
+        <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+      
+        
+        <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      
+    </ul>
+    <div class="ml-4">
+      <label class="swap swap-rotate">
+  <input type="checkbox" class="theme-controller" value="night" aria-label="Toggle theme">
+  
+  
+  <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/>
+  </svg>
+  
+  
+  <svg class="swap-on h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z"/>
+  </svg>
+</label>
+    </div>
+  </div>
+</div>
+  </header>
+  <main class="flex-grow pt-16">
+    
+<div class="drawer lg:drawer-open min-h-screen">
+    <input id="doc-drawer" type="checkbox" class="drawer-toggle" />
+    
+    <div class="drawer-content">
+        <label for="doc-drawer" class="btn btn-square btn-ghost lg:hidden fixed top-4 right-4 z-50">
+            <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </label>
+        
+        <div class="container mx-auto p-4 lg:p-8">
+            <article class="prose max-w-none">
+                
+                
+                <h1 id="building-a-12-factor-app-with-viper-integration">Building a 12-Factor App with Viper Integration</h1>
+<p>Have you ever hardcoded a port number, an API key, or a file path into a tool? It works fine on your machine, but then you need to share it. Suddenly, you&rsquo;re editing code to change a setting for a colleague or recompiling to run in a different environment. This approach is brittle and doesn&rsquo;t scale.</p>
+<p>The <strong>Twelve-Factor App</strong> methodology offers a solution with its third factor: <strong>Config</strong>. It advises storing configuration in the environment, completely separate from your application code. For a command-line interface (CLI), this means creating a tool that is flexible and easy for both humans and automation to use.</p>
+<p>A professional CLI should allow configuration to be specified from multiple sources with a clear order of precedence. A user might set a default in a config file, a CI/CD pipeline might override it with an environment variable, and a developer might override it again for a single run with a command-line flag.</p>
+<p>In this tutorial, you&rsquo;ll learn a powerful and reusable pattern to achieve this. We&rsquo;ll use two of the most popular libraries in the Go ecosystem:</p>
+<ul>
+<li><strong>Cobra</strong> for building a powerful command structure and parsing flags.</li>
+<li><strong>Viper</strong> for handling configuration from multiple sources.</li>
+</ul>
+<p>Together, they allow us to build CLIs that are a pleasure to use and maintain.</p>
+<hr>
+<h3 id="the-goal-a-clear-precedence">The Goal: A Clear Precedence</h3>
+<p>We will build a simple server application that needs to know which port to run on. Our goal is to source this <code>port</code> configuration with the following priority, from highest to lowest:</p>
+<ol>
+<li><strong>Command-line flag</strong> (e.g., <code>--port 3000</code>)</li>
+<li><strong>Environment variable</strong> (e.g., <code>MYAPP_PORT=9000</code>)</li>
+<li><strong>Configuration file</strong> (e.g., <code>port: 8081</code> in <code>config.yaml</code>)</li>
+<li><strong>A sensible default</strong> (e.g., <code>8080</code>)</li>
+</ol>
+<p>This hierarchy ensures that ephemeral, specific settings (like a flag) always win, while persistent, general settings (like a config file) provide a convenient baseline.</p>
+<hr>
+<h3 id="prerequisites">Prerequisites</h3>
+<p>Before we start, you should have:</p>
+<ul>
+<li>Go version 1.20 or newer installed.</li>
+<li>Basic familiarity with Go and creating a simple application.</li>
+<li>A shell environment (the examples use a Unix-like shell).</li>
+</ul>
+<hr>
+<h3 id="step-1-laying-the-foundation">Step 1: Laying the Foundation</h3>
+<p>First, let&rsquo;s create a new Go project and initialize it as a Cobra application.</p>
+<div class="mockup-code my-4 not-prose"><pre><code># Create a directory for our project</code></pre><pre><code>mkdir myapp &amp;&amp; cd myapp</code></pre><pre><code># Initialize a Go module</code></pre><pre><code>go mod init [example.com/myapp](https://www.google.com/search?q=https://example.com/myapp)</code></pre><pre><code># Install the Cobra generator</code></pre><pre><code>go install [github.com/spf13/cobra-cli@latest](https://www.google.com/search?q=https://github.com/spf13/cobra-cli%40latest)</code></pre><pre><code># Create the basic application structure</code></pre><pre><code>cobra-cli init</code></pre></div>
+<p>The <code>cobra-cli init</code> command scaffolds a simple application for us. Your project directory should now look like this:</p>
+<pre tabindex="0"><code>.
+├── cmd/
+│   └── root.go
+├── go.mod
+└── main.go
+</code></pre><p>Next, add Viper to our project. It will be the workhorse for managing our configuration values.</p>
+<div class="mockup-code my-4 not-prose"><pre><code>go get [github.com/spf13/viper@latest](https://www.google.com/search?q=https://github.com/spf13/viper%40latest)</code></pre></div>
+<hr>
+<h3 id="step-2-defining-commands-and-flags">Step 2: Defining Commands and Flags</h3>
+<p>Our application will have a <code>serve</code> command that starts the server. We also want a global <code>--config</code> flag so users can specify a configuration file.</p>
+<p>Let&rsquo;s create the <code>serve</code> command first.
+<div class="mockup-code my-4 not-prose"><pre><code>cobra-cli add serve</code></pre></div></p>
+<p>This creates a new file, <code>cmd/serve.go</code>. Now, let&rsquo;s edit <code>cmd/root.go</code> and <code>cmd/serve.go</code> to define our flags. For now, we are just defining them; we will wire them up to Viper in the next step.</p>
+<p>Here is the <code>cmd/serve.go</code> file. Notice we define the <code>--port</code> flag with its default value. The <code>RunE</code> function gets its configuration from Viper, not directly from the flag.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/serve.go</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> cmd
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">&#34;[github.com/spf13/cobra](https://github.com/spf13/cobra)&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">&#34;[github.com/spf13/viper](https://github.com/spf13/viper)&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> serveCmd = <span style="color:#f85149">\</span><span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>Use:   <span style="color:#a5d6ff">&#34;serve&#34;</span>,
+</span></span><span style="display:flex;"><span>Short: <span style="color:#a5d6ff">&#34;Starts the server&#34;</span>,
+</span></span><span style="display:flex;"><span>RunE: <span style="color:#ff7b72">func</span>(cmd <span style="color:#f85149">\</span><span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// We get the configuration value from Viper, not from the flag directly.</span>
+</span></span><span style="display:flex;"><span>port <span style="color:#ff7b72;font-weight:bold">:=</span> viper.<span style="color:#d2a8ff;font-weight:bold">GetInt</span>(<span style="color:#a5d6ff">&#34;port&#34;</span>)
+</span></span><span style="display:flex;"><span>fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Starting server on port: %d\\n&#34;</span>, port)
+</span></span><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// In a real app, you would start a server here.</span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>},
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(serveCmd)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">```
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">// Define a local flag for the &#39;serve&#39; command.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">serveCmd.Flags().Int(&#34;port&#34;, 8080, &#34;Port to run the server on&#34;)
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">```</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p>And here is the <code>cmd/root.go</code> file, where we&rsquo;ll add the persistent <code>--config</code> flag.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/root.go</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> cmd
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">&#34;os&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">&#34;[github.com/spf13/cobra](https://github.com/spf13/cobra)&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> (
+</span></span><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// Used for flags.</span>
+</span></span><span style="display:flex;"><span>cfgFile <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">```
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">rootCmd = &amp;cobra.Command{
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	Use:   &#34;myapp&#34;,
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	Short: &#34;A demo application for Cobra and Viper&#34;,
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">}
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">```</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">Execute</span>() {
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> rootCmd.<span style="color:#d2a8ff;font-weight:bold">Execute</span>(); err <span style="color:#f85149">\</span><span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// Add the persistent --config flag to the root command.</span>
+</span></span><span style="display:flex;"><span>rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVar</span>(<span style="color:#f85149">\</span><span style="color:#ff7b72;font-weight:bold">&amp;</span>cfgFile, <span style="color:#a5d6ff">&#34;config&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;config file (default is $HOME/.myapp.yaml)&#34;</span>)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<hr>
+<h3 id="step-3-the-heart-of-the-pattern-persistentprerune">Step 3: The Heart of the Pattern: <code>PersistentPreRunE</code></h3>
+<p>We need a single, central place to orchestrate our configuration logic. This logic must run after flags are parsed but <em>before</em> our command&rsquo;s <code>RunE</code> function executes. Cobra provides the perfect hook for this: <code>PersistentPreRunE</code>.</p>
+<p>By adding this function to our <code>rootCmd</code>, we guarantee it runs for any subcommand the user executes. This is where we will tell Viper how to find and prioritize configuration. Let&rsquo;s update <code>cmd/root.go</code> with our complete configuration logic.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/root.go</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> cmd
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">&#34;errors&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">&#34;os&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">&#34;strings&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">```
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">&#34;[github.com/spf13/cobra](https://github.com/spf13/cobra)&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">&#34;[github.com/spf13/viper](https://github.com/spf13/viper)&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">```</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> (
+</span></span><span style="display:flex;"><span>cfgFile <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">```
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">rootCmd = &amp;cobra.Command{
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	Use:   &#34;myapp&#34;,
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	Short: &#34;A demo application for Cobra and Viper&#34;,
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	// PersistentPreRunE is called after flags are parsed but before the
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	// command&#39;s RunE function is called.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">		return initializeConfig(cmd)
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	},
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">}
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">```</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">Execute</span>() {
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> rootCmd.<span style="color:#d2a8ff;font-weight:bold">Execute</span>(); err <span style="color:#f85149">\</span><span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>fmt.<span style="color:#d2a8ff;font-weight:bold">Fprintln</span>(os.Stderr, err)
+</span></span><span style="display:flex;"><span>os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVar</span>(<span style="color:#f85149">\</span><span style="color:#ff7b72;font-weight:bold">&amp;</span>cfgFile, <span style="color:#a5d6ff">&#34;config&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;config file (default locations: ., $HOME/.myapp/)&#34;</span>)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">initializeConfig</span>(cmd <span style="color:#f85149">\</span><span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// 1. Set up Viper to use environment variables.</span>
+</span></span><span style="display:flex;"><span>viper.<span style="color:#d2a8ff;font-weight:bold">SetEnvPrefix</span>(<span style="color:#a5d6ff">&#34;MYAPP&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// Allow for nested keys in environment variables (e.g. `MYAPP_DATABASE_HOST`)</span>
+</span></span><span style="display:flex;"><span>viper.<span style="color:#d2a8ff;font-weight:bold">SetEnvKeyReplacer</span>(strings.<span style="color:#d2a8ff;font-weight:bold">NewReplacer</span>(<span style="color:#a5d6ff">&#34;.&#34;</span>, <span style="color:#a5d6ff">&#34;*&#34;</span>, <span style="color:#a5d6ff">&#34;-&#34;</span>, <span style="color:#a5d6ff">&#34;*&#34;</span>))
+</span></span><span style="display:flex;"><span>viper.<span style="color:#d2a8ff;font-weight:bold">AutomaticEnv</span>()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#a5d6ff">```
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">// 2. Handle the configuration file.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">if cfgFile != &#34;&#34; {
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	// Use config file from the flag.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	viper.SetConfigFile(cfgFile)
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">} else {
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	// Search for a config file in default locations.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	home, err := os.UserHomeDir()
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	// Only panic if we can&#39;t get the home directory.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	cobra.CheckErr(err)
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	// Search for a config file with the name &#34;config&#34; (without extension).
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	viper.AddConfigPath(&#34;.&#34;)
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	viper.AddConfigPath(home + &#34;/.myapp&#34;)
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	viper.SetConfigName(&#34;config&#34;)
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	viper.SetConfigType(&#34;yaml&#34;)
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">}
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">// 3. Read the configuration file.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">// If a config file is found, read it in. We use a robust error check
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">// to ignore &#34;file not found&#34; errors, but panic on any other error.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">if err := viper.ReadInConfig(); err != nil {
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	// It&#39;s okay if the config file doesn&#39;t exist.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	var configFileNotFoundError viper.ConfigFileNotFoundError
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	if !errors.As(err, &amp;configFileNotFoundError) {
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">		return err
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	}
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">}
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">// 4. Bind Cobra flags to Viper.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">// This is the magic that makes the flag values available through Viper.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">// It binds the full flag set of the command passed in.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">err := viper.BindPFlags(cmd.Flags())
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">if err != nil {
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">	return err
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">}
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">// This is an optional but useful step to debug your config.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">fmt.Println(&#34;Configuration initialized. Using config file:&#34;, viper.ConfigFileUsed())
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">return nil
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">```</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h4 id="why-this-works"><strong>Why This Works</strong></h4>
+<ul>
+<li><strong>Centralized Logic:</strong> All configuration is handled in one place, <code>initializeConfig</code>, making it easy to understand and modify. The logic is called from <code>PersistentPreRunE</code> so it always runs before any command logic.</li>
+<li><strong>Environment Variables First:</strong> By calling <code>viper.AutomaticEnv()</code> early, we set up the ability to read from the environment. The <code>SetEnvPrefix</code> and <code>SetEnvKeyReplacer</code> calls ensure variables like <code>MYAPP_PORT</code> correctly map to the <code>port</code> key.</li>
+<li><strong>Flexible Config File:</strong> The logic first checks for a user-provided <code>--config</code> file. If it&rsquo;s missing, it gracefully searches in common locations (<code>.</code> and <code>$HOME/.myapp</code>). We explicitly ignore the &ldquo;file not found&rdquo; error, allowing the application to run without a config file.</li>
+<li><strong>Connecting Flags to Viper:</strong> <code>viper.BindPFlags(cmd.Flags())</code> is the crucial link. It tells Viper: &ldquo;For any key you&rsquo;re asked for, like <code>port</code>, first check if a Cobra flag named <code>port</code> was set. If so, use that value.&rdquo; This is how flags get top priority.</li>
+<li><strong>Clean Command Code:</strong> Our command logic in <code>serve.go</code> remains pristine. It doesn&rsquo;t need to know <em>where</em> the <code>port</code> value came from. It just asks Viper: <code>viper.GetInt(&quot;port&quot;)</code>.</li>
+</ul>
+<hr>
+<h3 id="step-4-seeing-it-all-work-precedence-in-action">Step 4: Seeing It All Work: Precedence in Action</h3>
+<p>Let&rsquo;s test our new, robust configuration system. First, create a configuration file named <code>config.yaml</code> in the root of your project.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">config.yaml</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">yaml</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#7ee787">port</span>:<span style="color:#6e7681"> </span><span style="color:#a5d6ff">8081</span></span></span></code></pre></div></code></pre></div>
+</div>
+<p>Now, build the binary:
+<div class="mockup-code my-4 not-prose"><pre><code>go build -o myapp</code></pre></div></p>
+<p>Let&rsquo;s walk through the different scenarios to demonstrate the precedence order.</p>
+<h4 id="case-a-using-the-default-value"><strong>Case A: Using the Default Value</strong></h4>
+<p>We run the command with no flags, environment variables, or config file.</p>
+<div class="mockup-code my-4 not-prose"><pre><code># Run from a directory without config.yaml to test the default</code></pre><pre><code>(cd /tmp &amp;&amp; /path/to/your/project/myapp serve)</code></pre></div>
+<p><strong>Output:</strong></p>
+<pre tabindex="0"><code>Configuration initialized. Using config file:
+Starting server on port: 8080
+</code></pre><p><strong>Result:</strong> We get the default value (<code>8080</code>) defined in the flag in <code>serve.go</code>.</p>
+<h4 id="case-b-using-the-config-file"><strong>Case B: Using the Config File</strong></h4>
+<p>Now, run from our project directory where <code>config.yaml</code> exists.</p>
+<div class="mockup-code my-4 not-prose"><pre><code>./myapp serve</code></pre></div>
+<p><strong>Output:</strong></p>
+<pre tabindex="0"><code>Configuration initialized. Using config file: /path/to/your/project/config.yaml
+Starting server on port: 8081
+</code></pre><p><strong>Result:</strong> The value from the file (<code>8081</code>) overrides the default (<code>8080</code>).</p>
+<h4 id="case-c-using-an-environment-variable"><strong>Case C: Using an Environment Variable</strong></h4>
+<p>The environment variable takes precedence over the config file.</p>
+<div class="mockup-code my-4 not-prose"><pre><code>MYAPP\_PORT=9000 ./myapp serve</code></pre></div>
+<p><strong>Output:</strong></p>
+<pre tabindex="0"><code>Configuration initialized. Using config file: /path/to/your/project/config.yaml
+Starting server on port: 9000
+</code></pre><p><strong>Result:</strong> The environment variable (<code>9000</code>) overrides the file value (<code>8081</code>).</p>
+<h4 id="case-d-using-a-command-line-flag"><strong>Case D: Using a Command-Line Flag</strong></h4>
+<p>The flag is the ultimate override, winning against all other sources.</p>
+<div class="mockup-code my-4 not-prose"><pre><code>./myapp serve --port=3000</code></pre></div>
+<p><strong>Output:</strong></p>
+<pre tabindex="0"><code>Configuration initialized. Using config file: /path/to/your/project/config.yaml
+Starting server on port: 3000
+</code></pre><p><strong>Result:</strong> The flag&rsquo;s value (<code>3000</code>) overrides all other sources.</p>
+<hr>
+<h3 id="conclusion-a-pattern-for-growth">Conclusion: A Pattern for Growth</h3>
+<p>You&rsquo;ve now implemented a professional configuration pattern that makes your Go CLIs robust, predictable, and easy to use. 🚀</p>
+<p>By using Cobra&rsquo;s <code>PersistentPreRunE</code> hook to orchestrate Viper, you have:</p>
+<ul>
+<li>A <strong>single source of truth</strong> for configuration values in your application logic (e.g., <code>viper.Get...</code>).</li>
+<li>A <strong>clear and logical precedence</strong>: Flags &gt; Environment Variables &gt; Config File &gt; Defaults.</li>
+<li>A <strong>clean separation</strong> between your application&rsquo;s code and its configuration.</li>
+</ul>
+<p>This pattern is the foundation for building much larger applications. You can add more commands, define more flags, and expand your <code>config.yaml</code> with nested keys (e.g., <code>database.host</code>). For even larger projects, consider moving the <code>initializeConfig</code> function and related logic into its own <code>config</code> package to further separate concerns. The core logic remains the same, providing a solid, testable, and maintainable base for your project&rsquo;s future.</p>
+
+            </article>
+        </div>
+    </div> 
+
+    <div class="drawer-side">
+        <label for="doc-drawer" class="drawer-overlay"></label> 
+        <aside class="bg-base-200 w-72 min-w-[18rem] max-w-[18rem] flex-none min-h-full p-4 overflow-x-hidden overflow-y-auto">
+            <h2 class="text-xl font-bold mb-4 p-2">Documentation</h2>
+
+<ul class="menu w-full overflow-x-hidden">
+    
+    
+
+    
+        <li>
+            <details open>
+                <summary class="w-full break-words whitespace-normal">Tutorials</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../getting-started/index.html">Getting Started with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../first-cli/index.html">My First CLI</a>
+                        </li>
+                    
+                        <li class="active">
+                            <a class="w-full whitespace-normal break-words" href="index.html">Building a 12-Factor App with Viper Integration</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../customizing-cli/index.html">Customizing Your CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">How-To Guides</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/shell-completion/index.html">Shell Completion</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-commands/index.html">Working with Commands</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/clis-for-llms/index.html">Generate LLM‑Ready CLI Docs with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-flags/index.html">Working with Flags</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/context-and-tracing/index.html">Context &amp; Tracing Support</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Explanations</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/philosophy/index.html">Philosophy of Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/enterprise-guide/index.html">Enterprise Guide to Cobra</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Learning Resources</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/creators-corner/index.html">The Creator&#39;s Corner</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/learning-journey/index.html">The Cobra &amp; Viper Journey</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/books-and-references/index.html">Books &amp; References</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/community-knowledge/index.html">Community Knowledge Base</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Examples</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/01-text-formatter/index.html">Text Formatter CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/02-task-manager/index.html">Task Manager CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/03-api-inspector/index.html">API Inspector CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+</ul>
+        </aside>
+    </div>
+</div>
+
+  </main>
+  <footer class="footer p-10 bg-base-200 text-base-content items-start grid grid-cols-1 md:grid-cols-3 gap-8">
+    <nav>
+  <h6 class="footer-title">Docs</h6> 
+  <a href="../getting-started/index.html" class="link link-hover">Getting Started</a>
+  <a href="../../how-to-guides/index.html" class="link link-hover">How-To Guides</a>
+  <a href="https://pkg.go.dev/github.com/spf13/cobra" class="link link-hover" target="_blank">Reference</a>
+  <a href="../../explanations/index.html" class="link link-hover">Explanations</a>
+</nav> 
+<nav>
+  <h6 class="footer-title">Community</h6> 
+  <a href="https://github.com/spf13/cobra" class="link link-hover" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/spf13/cobra/discussions" class="link link-hover" target="_blank" rel="noopener">Discussions</a>
+  <a href="https://github.com/spf13/cobra/issues" class="link link-hover" target="_blank" rel="noopener">Issue Tracker</a>
+</nav> 
+<aside>
+  <p>Copyright © 2025 The Cobra Authors.</p>
+  <p>Released under the <a href="https://www.apache.org/licenses/LICENSE-2.0" class="link link-hover" target="_blank" rel="noopener">Apache 2.0 License</a>.</p>
+  <p>Enterprise-ready • Production-tested</p>
+</aside>
+
+  </footer>
+</body>
+</html>

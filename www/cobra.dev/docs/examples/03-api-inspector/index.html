@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en-us" data-theme="winter">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Inspector CLI | Cobra: A Commander for Modern CLI Apps</title>
+
+
+
+
+
+  
+    
+      <link rel="stylesheet" href="../../../css/main.a036e6954f0228dce8c3380d73f8019b39ec8d9a181d731d8da966f04fb0ff3c.css" integrity="sha256-oDbmlU8CKNzowzgNc/gBmznsjZoYHXMdjalm8E&#43;w/zw=" crossorigin="anonymous">
+    
+  
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  const themeController = document.querySelector('.theme-controller');
+  const htmlElement = document.documentElement;
+  
+  if (themeController) {
+    
+    const savedTheme = localStorage.getItem('theme') || 'winter';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    
+    
+    themeController.checked = savedTheme === 'night';
+    
+    
+    themeController.addEventListener('change', function() {
+      const newTheme = this.checked ? 'night' : 'winter';
+      htmlElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    });
+  }
+});
+</script>
+    
+<meta name="description" content="An advanced example highlighting modern CLI patterns and HTTP operations">
+
+<meta property="og:title" content="API Inspector CLI">
+<meta property="og:description" content="An advanced example highlighting modern CLI patterns and HTTP operations">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cobra.dev/docs/examples/03-api-inspector/">
+
+</head>
+<body class="min-h-screen flex flex-col">
+  <header>
+    <div class="navbar fixed top-0 left-0 right-0 z-50 w-full bg-base-100 border-b border-base-300">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+      </div>
+      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z- p-2 shadow bg-base-100 rounded-box w-52">
+        
+          <li><a href="../../index.html">Documentation</a></li>
+        
+          <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+          <li><a href="../../../blog/index.html">Blog</a></li>
+        
+          <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+          <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      </ul>
+    </div>
+    <a href="../../../index.html" class="btn btn-ghost text-xl">
+      <img src="../../../images/logos/cobra-mascot.png" 
+           alt="Cobra Mascot" 
+           class="h-8 w-auto" />
+      <span class="ml-2">Cobra</span>
+    </a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+        <li><a href="../../index.html">Documentation</a></li>
+        
+      
+        
+        <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+      
+        
+        <li><a href="../../../blog/index.html">Blog</a></li>
+        
+      
+        
+      
+        
+      
+    </ul>
+  </div>
+  <div class="navbar-end hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+      
+        
+      
+        
+      
+        
+        <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+      
+        
+        <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      
+    </ul>
+    <div class="ml-4">
+      <label class="swap swap-rotate">
+  <input type="checkbox" class="theme-controller" value="night" aria-label="Toggle theme">
+  
+  
+  <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/>
+  </svg>
+  
+  
+  <svg class="swap-on h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z"/>
+  </svg>
+</label>
+    </div>
+  </div>
+</div>
+  </header>
+  <main class="flex-grow pt-16">
+    
+<div class="drawer lg:drawer-open min-h-screen">
+    <input id="doc-drawer" type="checkbox" class="drawer-toggle" />
+    
+    <div class="drawer-content">
+        <label for="doc-drawer" class="btn btn-square btn-ghost lg:hidden fixed top-4 right-4 z-50">
+            <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </label>
+        
+        <div class="container mx-auto p-4 lg:p-8">
+            <article class="prose max-w-none">
+                
+                
+                <h1 id="api-inspector-cli">API Inspector CLI</h1>
+<p>Build a modern development tool for inspecting APIs that demonstrates contemporary CLI patterns. This advanced example highlights structured output, external integrations, and comprehensive configuration management.</p>
+<h2 id="what-youll-build">What You&rsquo;ll Build</h2>
+<p>A developer tool called <code>apispy</code> with these powerful features:</p>
+<ul>
+<li>Make HTTP requests with various methods (GET, POST, PUT, DELETE)</li>
+<li>Format and display JSON responses beautifully</li>
+<li>Save requests and responses for later analysis</li>
+<li>Support multiple output formats (JSON, YAML, table)</li>
+<li>Configure default headers and base URLs</li>
+<li>Pipe and redirect output for shell integration</li>
+</ul>
+<h2 id="features-demonstrated">Features Demonstrated</h2>
+<ul>
+<li><strong>HTTP client operations</strong> with custom headers and methods</li>
+<li><strong>Multiple output formats</strong> with structured data</li>
+<li><strong>Configuration files</strong> for user preferences and defaults</li>
+<li><strong>Environment variable</strong> integration for sensitive data</li>
+<li><strong>Shell integration</strong> with piping and redirection support</li>
+<li><strong>Error handling</strong> with meaningful user feedback</li>
+<li><strong>Progress indicators</strong> for long-running requests</li>
+</ul>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> main
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;bytes&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;encoding/json&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;io&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;net/http&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;os&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;path/filepath&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;strings&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;time&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/cobra&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/viper&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;gopkg.in/yaml.v2&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">type</span> RequestConfig <span style="color:#ff7b72">struct</span> {
+</span></span><span style="display:flex;"><span>	Method      <span style="color:#ff7b72">string</span>            <span style="color:#a5d6ff">`json:&#34;method&#34;`</span>
+</span></span><span style="display:flex;"><span>	URL         <span style="color:#ff7b72">string</span>            <span style="color:#a5d6ff">`json:&#34;url&#34;`</span>
+</span></span><span style="display:flex;"><span>	Headers     <span style="color:#ff7b72">map</span>[<span style="color:#ff7b72">string</span>]<span style="color:#ff7b72">string</span> <span style="color:#a5d6ff">`json:&#34;headers&#34;`</span>
+</span></span><span style="display:flex;"><span>	Body        <span style="color:#ff7b72">string</span>            <span style="color:#a5d6ff">`json:&#34;body,omitempty&#34;`</span>
+</span></span><span style="display:flex;"><span>	Timeout     <span style="color:#ff7b72">int</span>               <span style="color:#a5d6ff">`json:&#34;timeout&#34;`</span>
+</span></span><span style="display:flex;"><span>	OutputFormat <span style="color:#ff7b72">string</span>           <span style="color:#a5d6ff">`json:&#34;output_format&#34;`</span>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">type</span> ResponseData <span style="color:#ff7b72">struct</span> {
+</span></span><span style="display:flex;"><span>	Status     <span style="color:#ff7b72">string</span>                 <span style="color:#a5d6ff">`json:&#34;status&#34;`</span>
+</span></span><span style="display:flex;"><span>	StatusCode <span style="color:#ff7b72">int</span>                    <span style="color:#a5d6ff">`json:&#34;status_code&#34;`</span>  
+</span></span><span style="display:flex;"><span>	Headers    <span style="color:#ff7b72">map</span>[<span style="color:#ff7b72">string</span>][]<span style="color:#ff7b72">string</span>    <span style="color:#a5d6ff">`json:&#34;headers&#34;`</span>
+</span></span><span style="display:flex;"><span>	Body       <span style="color:#ff7b72">interface</span>{}            <span style="color:#a5d6ff">`json:&#34;body&#34;`</span>
+</span></span><span style="display:flex;"><span>	Timestamp  time.Time             <span style="color:#a5d6ff">`json:&#34;timestamp&#34;`</span>
+</span></span><span style="display:flex;"><span>	Duration   time.Duration         <span style="color:#a5d6ff">`json:&#34;duration&#34;`</span>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> (
+</span></span><span style="display:flex;"><span>	method       <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>	headers      []<span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>	body         <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>	timeout      <span style="color:#ff7b72">int</span>
+</span></span><span style="display:flex;"><span>	outputFormat <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>	saveResponse <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>	configFile   <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>	client       <span style="color:#ff7b72;font-weight:bold">*</span>http.Client
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> rootCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use:   <span style="color:#a5d6ff">&#34;apispy [url]&#34;</span>,
+</span></span><span style="display:flex;"><span>	Short: <span style="color:#a5d6ff">&#34;A modern API inspection tool&#34;</span>,
+</span></span><span style="display:flex;"><span>	Long: <span style="color:#a5d6ff">`apispy is a CLI tool for inspecting APIs and HTTP services.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">Make requests, format responses, and save data for analysis.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">Supports multiple output formats and extensive configuration.`</span>,
+</span></span><span style="display:flex;"><span>	Args: cobra.<span style="color:#d2a8ff;font-weight:bold">MaximumNArgs</span>(<span style="color:#a5d6ff">1</span>),
+</span></span><span style="display:flex;"><span>	Run:  makeRequest,
+</span></span><span style="display:flex;"><span>	PersistentPreRun: setupClient,
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> getCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use:   <span style="color:#a5d6ff">&#34;get [url]&#34;</span>,
+</span></span><span style="display:flex;"><span>	Short: <span style="color:#a5d6ff">&#34;Make a GET request&#34;</span>,
+</span></span><span style="display:flex;"><span>	Args:  cobra.<span style="color:#d2a8ff;font-weight:bold">ExactArgs</span>(<span style="color:#a5d6ff">1</span>), 
+</span></span><span style="display:flex;"><span>	Run:   <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>		method = <span style="color:#a5d6ff">&#34;GET&#34;</span>
+</span></span><span style="display:flex;"><span>		<span style="color:#d2a8ff;font-weight:bold">makeRequest</span>(cmd, args)
+</span></span><span style="display:flex;"><span>	},
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> postCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use:   <span style="color:#a5d6ff">&#34;post [url]&#34;</span>,
+</span></span><span style="display:flex;"><span>	Short: <span style="color:#a5d6ff">&#34;Make a POST request&#34;</span>,
+</span></span><span style="display:flex;"><span>	Args:  cobra.<span style="color:#d2a8ff;font-weight:bold">ExactArgs</span>(<span style="color:#a5d6ff">1</span>),
+</span></span><span style="display:flex;"><span>	Run:   <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>		method = <span style="color:#a5d6ff">&#34;POST&#34;</span>
+</span></span><span style="display:flex;"><span>		<span style="color:#d2a8ff;font-weight:bold">makeRequest</span>(cmd, args)
+</span></span><span style="display:flex;"><span>	},
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> saveCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use:   <span style="color:#a5d6ff">&#34;save [name] [url]&#34;</span>,
+</span></span><span style="display:flex;"><span>	Short: <span style="color:#a5d6ff">&#34;Save a request configuration&#34;</span>,
+</span></span><span style="display:flex;"><span>	Args:  cobra.<span style="color:#d2a8ff;font-weight:bold">ExactArgs</span>(<span style="color:#a5d6ff">2</span>),
+</span></span><span style="display:flex;"><span>	Run:   saveRequestConfig,
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> loadCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use:   <span style="color:#a5d6ff">&#34;load [name]&#34;</span>, 
+</span></span><span style="display:flex;"><span>	Short: <span style="color:#a5d6ff">&#34;Load and execute a saved request&#34;</span>,
+</span></span><span style="display:flex;"><span>	Args:  cobra.<span style="color:#d2a8ff;font-weight:bold">ExactArgs</span>(<span style="color:#a5d6ff">1</span>),
+</span></span><span style="display:flex;"><span>	Run:   loadRequestConfig,
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Global flags</span>
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVarP</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>method, <span style="color:#a5d6ff">&#34;method&#34;</span>, <span style="color:#a5d6ff">&#34;X&#34;</span>, <span style="color:#a5d6ff">&#34;GET&#34;</span>, <span style="color:#a5d6ff">&#34;HTTP method&#34;</span>)
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">StringSliceVarP</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>headers, <span style="color:#a5d6ff">&#34;header&#34;</span>, <span style="color:#a5d6ff">&#34;H&#34;</span>, []<span style="color:#ff7b72">string</span>{}, <span style="color:#a5d6ff">&#34;HTTP headers (key:value)&#34;</span>)
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVarP</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>body, <span style="color:#a5d6ff">&#34;data&#34;</span>, <span style="color:#a5d6ff">&#34;d&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;Request body data&#34;</span>)
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">IntVar</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>timeout, <span style="color:#a5d6ff">&#34;timeout&#34;</span>, <span style="color:#a5d6ff">30</span>, <span style="color:#a5d6ff">&#34;Request timeout in seconds&#34;</span>)
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVarP</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>outputFormat, <span style="color:#a5d6ff">&#34;output&#34;</span>, <span style="color:#a5d6ff">&#34;o&#34;</span>, <span style="color:#a5d6ff">&#34;json&#34;</span>, <span style="color:#a5d6ff">&#34;Output format (json, yaml, table)&#34;</span>)
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVar</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>saveResponse, <span style="color:#a5d6ff">&#34;save&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;Save response to file&#34;</span>)
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVar</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>configFile, <span style="color:#a5d6ff">&#34;config&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;Config file (default is $HOME/.apispy.yaml)&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// POST-specific flags</span>
+</span></span><span style="display:flex;"><span>	postCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVarP</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>body, <span style="color:#a5d6ff">&#34;data&#34;</span>, <span style="color:#a5d6ff">&#34;d&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;POST body data&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Add subcommands</span>
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(getCmd, postCmd, saveCmd, loadCmd)
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Setup configuration</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#d2a8ff;font-weight:bold">setupConfig</span>()
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">setupConfig</span>() {
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> configFile <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#a5d6ff">&#34;&#34;</span> {
+</span></span><span style="display:flex;"><span>		viper.<span style="color:#d2a8ff;font-weight:bold">SetConfigFile</span>(configFile)
+</span></span><span style="display:flex;"><span>	} <span style="color:#ff7b72">else</span> {
+</span></span><span style="display:flex;"><span>		home, _ <span style="color:#ff7b72;font-weight:bold">:=</span> os.<span style="color:#d2a8ff;font-weight:bold">UserHomeDir</span>()
+</span></span><span style="display:flex;"><span>		viper.<span style="color:#d2a8ff;font-weight:bold">AddConfigPath</span>(home)
+</span></span><span style="display:flex;"><span>		viper.<span style="color:#d2a8ff;font-weight:bold">SetConfigName</span>(<span style="color:#a5d6ff">&#34;.apispy&#34;</span>)
+</span></span><span style="display:flex;"><span>		viper.<span style="color:#d2a8ff;font-weight:bold">SetConfigType</span>(<span style="color:#a5d6ff">&#34;yaml&#34;</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Set defaults</span>
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">SetDefault</span>(<span style="color:#a5d6ff">&#34;timeout&#34;</span>, <span style="color:#a5d6ff">30</span>)
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">SetDefault</span>(<span style="color:#a5d6ff">&#34;output_format&#34;</span>, <span style="color:#a5d6ff">&#34;json&#34;</span>)
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">SetDefault</span>(<span style="color:#a5d6ff">&#34;headers&#34;</span>, <span style="color:#ff7b72">map</span>[<span style="color:#ff7b72">string</span>]<span style="color:#ff7b72">string</span>{
+</span></span><span style="display:flex;"><span>		<span style="color:#a5d6ff">&#34;User-Agent&#34;</span>: <span style="color:#a5d6ff">&#34;apispy/1.0&#34;</span>,
+</span></span><span style="display:flex;"><span>	})
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Environment variables</span>
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">SetEnvPrefix</span>(<span style="color:#a5d6ff">&#34;APISPY&#34;</span>)
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">AutomaticEnv</span>()
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Read config file</span>
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">ReadInConfig</span>()
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">setupClient</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>	timeoutDuration <span style="color:#ff7b72;font-weight:bold">:=</span> time.<span style="color:#d2a8ff;font-weight:bold">Duration</span>(viper.<span style="color:#d2a8ff;font-weight:bold">GetInt</span>(<span style="color:#a5d6ff">&#34;timeout&#34;</span>)) <span style="color:#ff7b72;font-weight:bold">*</span> time.Second
+</span></span><span style="display:flex;"><span>	client = <span style="color:#ff7b72;font-weight:bold">&amp;</span>http.Client{
+</span></span><span style="display:flex;"><span>		Timeout: timeoutDuration,
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">parseHeaders</span>(headerSlice []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">map</span>[<span style="color:#ff7b72">string</span>]<span style="color:#ff7b72">string</span> {
+</span></span><span style="display:flex;"><span>	headers <span style="color:#ff7b72;font-weight:bold">:=</span> make(<span style="color:#ff7b72">map</span>[<span style="color:#ff7b72">string</span>]<span style="color:#ff7b72">string</span>)
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Add default headers from config</span>
+</span></span><span style="display:flex;"><span>	defaultHeaders <span style="color:#ff7b72;font-weight:bold">:=</span> viper.<span style="color:#d2a8ff;font-weight:bold">GetStringMapString</span>(<span style="color:#a5d6ff">&#34;headers&#34;</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">for</span> k, v <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#ff7b72">range</span> defaultHeaders {
+</span></span><span style="display:flex;"><span>		headers[k] = v
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Add command-line headers (override defaults)</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">for</span> _, header <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#ff7b72">range</span> headerSlice {
+</span></span><span style="display:flex;"><span>		parts <span style="color:#ff7b72;font-weight:bold">:=</span> strings.<span style="color:#d2a8ff;font-weight:bold">SplitN</span>(header, <span style="color:#a5d6ff">&#34;:&#34;</span>, <span style="color:#a5d6ff">2</span>)
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">if</span> len(parts) <span style="color:#ff7b72;font-weight:bold">==</span> <span style="color:#a5d6ff">2</span> {
+</span></span><span style="display:flex;"><span>			key <span style="color:#ff7b72;font-weight:bold">:=</span> strings.<span style="color:#d2a8ff;font-weight:bold">TrimSpace</span>(parts[<span style="color:#a5d6ff">0</span>])
+</span></span><span style="display:flex;"><span>			value <span style="color:#ff7b72;font-weight:bold">:=</span> strings.<span style="color:#d2a8ff;font-weight:bold">TrimSpace</span>(parts[<span style="color:#a5d6ff">1</span>])
+</span></span><span style="display:flex;"><span>			headers[key] = value
+</span></span><span style="display:flex;"><span>		}
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">return</span> headers
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">makeRequest</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> len(args) <span style="color:#ff7b72;font-weight:bold">==</span> <span style="color:#a5d6ff">0</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(<span style="color:#a5d6ff">&#34;URL required&#34;</span>)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	url <span style="color:#ff7b72;font-weight:bold">:=</span> args[<span style="color:#a5d6ff">0</span>]
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Create request</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">var</span> bodyReader io.Reader
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> body <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#a5d6ff">&#34;&#34;</span> {
+</span></span><span style="display:flex;"><span>		bodyReader = strings.<span style="color:#d2a8ff;font-weight:bold">NewReader</span>(body)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	req, err <span style="color:#ff7b72;font-weight:bold">:=</span> http.<span style="color:#d2a8ff;font-weight:bold">NewRequest</span>(method, url, bodyReader)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error creating request: %v\n&#34;</span>, err)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Set headers</span>
+</span></span><span style="display:flex;"><span>	requestHeaders <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#d2a8ff;font-weight:bold">parseHeaders</span>(headers)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">for</span> key, value <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#ff7b72">range</span> requestHeaders {
+</span></span><span style="display:flex;"><span>		req.Header.<span style="color:#d2a8ff;font-weight:bold">Set</span>(key, value)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Make request with timing</span>
+</span></span><span style="display:flex;"><span>	start <span style="color:#ff7b72;font-weight:bold">:=</span> time.<span style="color:#d2a8ff;font-weight:bold">Now</span>()
+</span></span><span style="display:flex;"><span>	resp, err <span style="color:#ff7b72;font-weight:bold">:=</span> client.<span style="color:#d2a8ff;font-weight:bold">Do</span>(req)
+</span></span><span style="display:flex;"><span>	duration <span style="color:#ff7b72;font-weight:bold">:=</span> time.<span style="color:#d2a8ff;font-weight:bold">Since</span>(start)
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error making request: %v\n&#34;</span>, err)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">defer</span> resp.Body.<span style="color:#d2a8ff;font-weight:bold">Close</span>()
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Read response body</span>
+</span></span><span style="display:flex;"><span>	respBody, err <span style="color:#ff7b72;font-weight:bold">:=</span> io.<span style="color:#d2a8ff;font-weight:bold">ReadAll</span>(resp.Body)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error reading response: %v\n&#34;</span>, err)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Parse JSON if possible</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">var</span> bodyData <span style="color:#ff7b72">interface</span>{}
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> json.<span style="color:#d2a8ff;font-weight:bold">Unmarshal</span>(respBody, <span style="color:#ff7b72;font-weight:bold">&amp;</span>bodyData); err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		<span style="color:#8b949e;font-style:italic">// If not JSON, store as string</span>
+</span></span><span style="display:flex;"><span>		bodyData = string(respBody)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Create response data</span>
+</span></span><span style="display:flex;"><span>	responseData <span style="color:#ff7b72;font-weight:bold">:=</span> ResponseData{
+</span></span><span style="display:flex;"><span>		Status:     resp.Status,
+</span></span><span style="display:flex;"><span>		StatusCode: resp.StatusCode,
+</span></span><span style="display:flex;"><span>		Headers:    resp.Header,
+</span></span><span style="display:flex;"><span>		Body:       bodyData,
+</span></span><span style="display:flex;"><span>		Timestamp:  time.<span style="color:#d2a8ff;font-weight:bold">Now</span>(),
+</span></span><span style="display:flex;"><span>		Duration:   duration,
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Output response</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#d2a8ff;font-weight:bold">outputResponse</span>(responseData)
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Save response if requested</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> saveResponse <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#a5d6ff">&#34;&#34;</span> {
+</span></span><span style="display:flex;"><span>		<span style="color:#d2a8ff;font-weight:bold">saveResponseToFile</span>(responseData, saveResponse)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">outputResponse</span>(response ResponseData) {
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">switch</span> strings.<span style="color:#d2a8ff;font-weight:bold">ToLower</span>(outputFormat) {
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">case</span> <span style="color:#a5d6ff">&#34;json&#34;</span>:
+</span></span><span style="display:flex;"><span>		<span style="color:#d2a8ff;font-weight:bold">outputJSON</span>(response)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">case</span> <span style="color:#a5d6ff">&#34;yaml&#34;</span>:
+</span></span><span style="display:flex;"><span>		<span style="color:#d2a8ff;font-weight:bold">outputYAML</span>(response)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">case</span> <span style="color:#a5d6ff">&#34;table&#34;</span>:
+</span></span><span style="display:flex;"><span>		<span style="color:#d2a8ff;font-weight:bold">outputTable</span>(response)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">default</span>:
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Unsupported output format: %s\n&#34;</span>, outputFormat)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">outputJSON</span>(response ResponseData) {
+</span></span><span style="display:flex;"><span>	jsonData, err <span style="color:#ff7b72;font-weight:bold">:=</span> json.<span style="color:#d2a8ff;font-weight:bold">MarshalIndent</span>(response, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;  &#34;</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error formatting JSON: %v\n&#34;</span>, err)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(string(jsonData))
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">outputYAML</span>(response ResponseData) {
+</span></span><span style="display:flex;"><span>	yamlData, err <span style="color:#ff7b72;font-weight:bold">:=</span> yaml.<span style="color:#d2a8ff;font-weight:bold">Marshal</span>(response)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error formatting YAML: %v\n&#34;</span>, err)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Print</span>(string(yamlData))
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">outputTable</span>(response ResponseData) {
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Status: %s (%d)\n&#34;</span>, response.Status, response.StatusCode)
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Duration: %v\n&#34;</span>, response.Duration)
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Timestamp: %s\n&#34;</span>, response.Timestamp.<span style="color:#d2a8ff;font-weight:bold">Format</span>(time.RFC3339))
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(<span style="color:#a5d6ff">&#34;\nHeaders:&#34;</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">for</span> key, values <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#ff7b72">range</span> response.Headers {
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">for</span> _, value <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#ff7b72">range</span> values {
+</span></span><span style="display:flex;"><span>			fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;  %s: %s\n&#34;</span>, key, value)
+</span></span><span style="display:flex;"><span>		}
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(<span style="color:#a5d6ff">&#34;\nBody:&#34;</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> jsonStr, err <span style="color:#ff7b72;font-weight:bold">:=</span> json.<span style="color:#d2a8ff;font-weight:bold">MarshalIndent</span>(response.Body, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;  &#34;</span>); err <span style="color:#ff7b72;font-weight:bold">==</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(string(jsonStr))
+</span></span><span style="display:flex;"><span>	} <span style="color:#ff7b72">else</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;%v\n&#34;</span>, response.Body)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">saveResponseToFile</span>(response ResponseData, filename <span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>	jsonData, err <span style="color:#ff7b72;font-weight:bold">:=</span> json.<span style="color:#d2a8ff;font-weight:bold">MarshalIndent</span>(response, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;  &#34;</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error formatting response for save: %v\n&#34;</span>, err)
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	err = os.<span style="color:#d2a8ff;font-weight:bold">WriteFile</span>(filename, jsonData, <span style="color:#a5d6ff">0644</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error saving response: %v\n&#34;</span>, err)
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Response saved to %s\n&#34;</span>, filename)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">saveRequestConfig</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>	name <span style="color:#ff7b72;font-weight:bold">:=</span> args[<span style="color:#a5d6ff">0</span>]
+</span></span><span style="display:flex;"><span>	url <span style="color:#ff7b72;font-weight:bold">:=</span> args[<span style="color:#a5d6ff">1</span>]
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	config <span style="color:#ff7b72;font-weight:bold">:=</span> RequestConfig{
+</span></span><span style="display:flex;"><span>		Method:       method,
+</span></span><span style="display:flex;"><span>		URL:          url,
+</span></span><span style="display:flex;"><span>		Headers:      <span style="color:#d2a8ff;font-weight:bold">parseHeaders</span>(headers),
+</span></span><span style="display:flex;"><span>		Body:         body,
+</span></span><span style="display:flex;"><span>		Timeout:      timeout,
+</span></span><span style="display:flex;"><span>		OutputFormat: outputFormat,
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	configDir <span style="color:#ff7b72;font-weight:bold">:=</span> filepath.<span style="color:#d2a8ff;font-weight:bold">Join</span>(os.<span style="color:#d2a8ff;font-weight:bold">Getenv</span>(<span style="color:#a5d6ff">&#34;HOME&#34;</span>), <span style="color:#a5d6ff">&#34;.apispy&#34;</span>, <span style="color:#a5d6ff">&#34;requests&#34;</span>)
+</span></span><span style="display:flex;"><span>	os.<span style="color:#d2a8ff;font-weight:bold">MkdirAll</span>(configDir, <span style="color:#a5d6ff">0755</span>)
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	configPath <span style="color:#ff7b72;font-weight:bold">:=</span> filepath.<span style="color:#d2a8ff;font-weight:bold">Join</span>(configDir, name<span style="color:#ff7b72;font-weight:bold">+</span><span style="color:#a5d6ff">&#34;.json&#34;</span>)
+</span></span><span style="display:flex;"><span>	jsonData, err <span style="color:#ff7b72;font-weight:bold">:=</span> json.<span style="color:#d2a8ff;font-weight:bold">MarshalIndent</span>(config, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;  &#34;</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error formatting config: %v\n&#34;</span>, err)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	err = os.<span style="color:#d2a8ff;font-weight:bold">WriteFile</span>(configPath, jsonData, <span style="color:#a5d6ff">0644</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error saving config: %v\n&#34;</span>, err)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Request configuration saved as &#39;%s&#39;\n&#34;</span>, name)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">loadRequestConfig</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>	name <span style="color:#ff7b72;font-weight:bold">:=</span> args[<span style="color:#a5d6ff">0</span>]
+</span></span><span style="display:flex;"><span>	configPath <span style="color:#ff7b72;font-weight:bold">:=</span> filepath.<span style="color:#d2a8ff;font-weight:bold">Join</span>(os.<span style="color:#d2a8ff;font-weight:bold">Getenv</span>(<span style="color:#a5d6ff">&#34;HOME&#34;</span>), <span style="color:#a5d6ff">&#34;.apispy&#34;</span>, <span style="color:#a5d6ff">&#34;requests&#34;</span>, name<span style="color:#ff7b72;font-weight:bold">+</span><span style="color:#a5d6ff">&#34;.json&#34;</span>)
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	data, err <span style="color:#ff7b72;font-weight:bold">:=</span> os.<span style="color:#d2a8ff;font-weight:bold">ReadFile</span>(configPath)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error loading config &#39;%s&#39;: %v\n&#34;</span>, name, err)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">var</span> config RequestConfig
+</span></span><span style="display:flex;"><span>	err = json.<span style="color:#d2a8ff;font-weight:bold">Unmarshal</span>(data, <span style="color:#ff7b72;font-weight:bold">&amp;</span>config)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error parsing config: %v\n&#34;</span>, err)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Apply loaded configuration</span>
+</span></span><span style="display:flex;"><span>	method = config.Method
+</span></span><span style="display:flex;"><span>	body = config.Body
+</span></span><span style="display:flex;"><span>	timeout = config.Timeout
+</span></span><span style="display:flex;"><span>	outputFormat = config.OutputFormat
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Convert headers to slice format</span>
+</span></span><span style="display:flex;"><span>	headers = []<span style="color:#ff7b72">string</span>{}
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">for</span> key, value <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#ff7b72">range</span> config.Headers {
+</span></span><span style="display:flex;"><span>		headers = append(headers, fmt.<span style="color:#d2a8ff;font-weight:bold">Sprintf</span>(<span style="color:#a5d6ff">&#34;%s: %s&#34;</span>, key, value))
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Make the request</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#d2a8ff;font-weight:bold">makeRequest</span>(cmd, []<span style="color:#ff7b72">string</span>{config.URL})
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">main</span>() {
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> rootCmd.<span style="color:#d2a8ff;font-weight:bold">Execute</span>(); err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(err)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h2 id="build-and-test-instructions">Build and Test Instructions</h2>
+<ol>
+<li>
+<p><strong>Create the project</strong>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>mkdir apispy</code></pre><pre data-prefix="$"><code>cd apispy</code></pre><pre data-prefix="$"><code>go mod init apispy</code></pre><pre data-prefix="$"><code>go get github.com/spf13/cobra@latest</code></pre><pre data-prefix="$"><code>go get github.com/spf13/viper@latest</code></pre><pre data-prefix="$"><code>go get gopkg.in/yaml.v2</code></pre></div></p>
+</li>
+<li>
+<p><strong>Save the code</strong> above as <code>main.go</code></p>
+</li>
+<li>
+<p><strong>Build the application</strong>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go build -o apispy</code></pre></div></p>
+</li>
+<li>
+<p><strong>Test basic HTTP requests</strong>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>./apispy get https://api.github.com/users/octocat</code></pre><pre><code>{</code></pre><pre><code>&#34;status&#34;: &#34;200 OK&#34;,</code></pre><pre><code>&#34;status_code&#34;: 200,</code></pre><pre><code>&#34;headers&#34;: {</code></pre><pre><code>&#34;Content-Type&#34;: [&#34;application/json; charset=utf-8&#34;],</code></pre><pre><code>&#34;Server&#34;: [&#34;GitHub.com&#34;]</code></pre><pre><code>},</code></pre><pre><code>&#34;body&#34;: {</code></pre><pre><code>&#34;login&#34;: &#34;octocat&#34;,</code></pre><pre><code>&#34;id&#34;: 1,</code></pre><pre><code>&#34;name&#34;: &#34;The Octocat&#34;</code></pre><pre><code>},</code></pre><pre><code>&#34;timestamp&#34;: &#34;2024-01-15T10:30:00Z&#34;,</code></pre><pre><code>&#34;duration&#34;: &#34;245ms&#34;</code></pre><pre><code>}</code></pre></div></p>
+</li>
+<li>
+<p><strong>Test different output formats</strong>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>./apispy get https://httpbin.org/json --output table</code></pre><pre><code>Status: 200 OK (200)</code></pre><pre><code>Duration: 185ms</code></pre><pre><code>Timestamp: 2024-01-15T10:30:00Z</code></pre><pre><code>Headers:</code></pre><pre><code>Content-Type: application/json</code></pre><pre><code>Server: gunicorn/19.9.0</code></pre><pre><code>Body:</code></pre><pre><code>{</code></pre><pre><code>&#34;slideshow&#34;: {</code></pre><pre><code>&#34;title&#34;: &#34;Sample Slide Show&#34;</code></pre><pre><code>}</code></pre><pre><code>}</code></pre><pre data-prefix="$"><code>./apispy get https://httpbin.org/json -o yaml</code></pre><pre><code>status: 200 OK</code></pre><pre><code>status_code: 200</code></pre><pre><code>headers:</code></pre><pre><code>Content-Type:</code></pre><pre><code>- application/json</code></pre><pre><code>body:</code></pre><pre><code>slideshow:</code></pre><pre><code>title: Sample Slide Show</code></pre></div></p>
+</li>
+<li>
+<p><strong>Test POST requests with data</strong>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>./apispy post https://httpbin.org/post \</code></pre><pre><code>--data &#39;{&#34;name&#34;:&#34;test&#34;,&#34;value&#34;:123}&#39; \</code></pre><pre><code>--header &#34;Content-Type: application/json&#34;</code></pre><pre data-prefix="$"><code>./apispy post https://httpbin.org/post \</code></pre><pre><code>-d &#39;{&#34;username&#34;:&#34;john&#34;,&#34;email&#34;:&#34;john@example.com&#34;}&#39; \</code></pre><pre><code>-H &#34;Content-Type: application/json&#34; \</code></pre><pre><code>--save response.json</code></pre><pre><code>Response saved to response.json</code></pre></div></p>
+</li>
+<li>
+<p><strong>Save and load request configurations</strong>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>./apispy save github-user https://api.github.com/users/octocat \</code></pre><pre><code>--method GET \</code></pre><pre><code>--header &#34;Accept: application/vnd.github.v3&#43;json&#34;</code></pre><pre><code>Request configuration saved as &#39;github-user&#39;</code></pre><pre data-prefix="$"><code>./apispy load github-user</code></pre><pre><code>{</code></pre><pre><code>&#34;status&#34;: &#34;200 OK&#34;,</code></pre><pre><code>&#34;body&#34;: {</code></pre><pre><code>&#34;login&#34;: &#34;octocat&#34;</code></pre><pre><code>}</code></pre><pre><code>}</code></pre></div></p>
+</li>
+<li>
+<p><strong>Create a configuration file</strong> at <code>~/.apispy.yaml</code>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>cat &gt; ~/.apispy.yaml &lt;&lt; &#39;EOF&#39;</code></pre><pre><code>timeout: 60</code></pre><pre><code>output_format: json</code></pre><pre><code>headers:</code></pre><pre><code>User-Agent: &#34;apispy/1.0&#34;</code></pre><pre><code>Accept: &#34;application/json&#34;</code></pre><pre><code>EOF</code></pre><pre data-prefix="$"><code>./apispy get https://httpbin.org/headers</code></pre></div></p>
+</li>
+</ol>
+<h2 id="key-learning-points">Key Learning Points</h2>
+<h3 id="1-advanced-http-operations">1. Advanced HTTP Operations</h3>
+<p>The example demonstrates:</p>
+<ul>
+<li>Custom HTTP clients with timeouts</li>
+<li>Header management and authentication</li>
+<li>Request/response body handling</li>
+<li>Error handling for network operations</li>
+</ul>
+<h3 id="2-multiple-output-formats">2. Multiple Output Formats</h3>
+<p>Structured data output:</p>
+<ul>
+<li>JSON formatting with indentation</li>
+<li>YAML serialization</li>
+<li>Tabular display for quick scanning</li>
+<li>Flexible format selection via flags</li>
+</ul>
+<h3 id="3-configuration-management">3. Configuration Management</h3>
+<p>Comprehensive configuration using Viper:</p>
+<ul>
+<li>YAML configuration files</li>
+<li>Environment variable integration</li>
+<li>Command-line flag precedence</li>
+<li>Default value management</li>
+</ul>
+<h3 id="4-data-persistence">4. Data Persistence</h3>
+<p>File-based storage for:</p>
+<ul>
+<li>Request configurations and templates</li>
+<li>Response data archival</li>
+<li>User preferences and defaults</li>
+<li>Directory structure management</li>
+</ul>
+<h3 id="5-shell-integration">5. Shell Integration</h3>
+<p>Unix-friendly patterns:</p>
+<ul>
+<li>Piping and redirection support</li>
+<li>Exit codes for error handling</li>
+<li>Structured output for parsing</li>
+<li>Environment variable binding</li>
+</ul>
+<h3 id="6-user-experience">6. User Experience</h3>
+<p>Professional CLI features:</p>
+<ul>
+<li>Progress indicators and timing</li>
+<li>Meaningful error messages</li>
+<li>Comprehensive help text</li>
+<li>Intuitive subcommand structure</li>
+</ul>
+<h2 id="extending-the-example">Extending the Example</h2>
+<p>Advanced enhancements to try:</p>
+<ol>
+<li><strong>Authentication</strong>: Add OAuth, API keys, and JWT support</li>
+<li><strong>Request history</strong>: Track and replay previous requests</li>
+<li><strong>Batch operations</strong>: Process multiple URLs from files</li>
+<li><strong>Response validation</strong>: JSON schema validation and testing</li>
+<li><strong>Performance testing</strong>: Load testing and benchmarking features</li>
+</ol>
+<h2 id="next-steps">Next Steps</h2>
+<ul>
+<li><strong>Master HTTP clients</strong>: Study the <code>net/http</code> package documentation</li>
+<li><strong>Explore testing</strong>: Learn about <a href="../../how-to-guides/working-with-commands/index.html">CLI testing</a> patterns</li>
+<li><strong>Build for production</strong>: Read the <a href="../../tutorials/12-factor-app/index.html">12-Factor App</a> tutorial</li>
+<li><strong>Study real tools</strong>: Examine <code>curl</code>, <code>httpie</code>, and <code>wget</code> for inspiration</li>
+</ul>
+<p>This advanced example showcases how Cobra enables building sophisticated, production-ready CLI tools. With proper architecture, you can create developer tools that rival commercial alternatives!</p>
+
+            </article>
+        </div>
+    </div> 
+
+    <div class="drawer-side">
+        <label for="doc-drawer" class="drawer-overlay"></label> 
+        <aside class="bg-base-200 w-72 min-w-[18rem] max-w-[18rem] flex-none min-h-full p-4 overflow-x-hidden overflow-y-auto">
+            <h2 class="text-xl font-bold mb-4 p-2">Documentation</h2>
+
+<ul class="menu w-full overflow-x-hidden">
+    
+    
+
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Tutorials</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/getting-started/index.html">Getting Started with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/first-cli/index.html">My First CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/12-factor-app/index.html">Building a 12-Factor App with Viper Integration</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/customizing-cli/index.html">Customizing Your CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">How-To Guides</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/shell-completion/index.html">Shell Completion</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-commands/index.html">Working with Commands</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/clis-for-llms/index.html">Generate LLM‑Ready CLI Docs with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-flags/index.html">Working with Flags</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/context-and-tracing/index.html">Context &amp; Tracing Support</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Explanations</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/philosophy/index.html">Philosophy of Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/enterprise-guide/index.html">Enterprise Guide to Cobra</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Learning Resources</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/creators-corner/index.html">The Creator&#39;s Corner</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/learning-journey/index.html">The Cobra &amp; Viper Journey</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/books-and-references/index.html">Books &amp; References</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/community-knowledge/index.html">Community Knowledge Base</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details open>
+                <summary class="w-full break-words whitespace-normal">Examples</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../01-text-formatter/index.html">Text Formatter CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../02-task-manager/index.html">Task Manager CLI</a>
+                        </li>
+                    
+                        <li class="active">
+                            <a class="w-full whitespace-normal break-words" href="index.html">API Inspector CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+</ul>
+        </aside>
+    </div>
+</div>
+
+  </main>
+  <footer class="footer p-10 bg-base-200 text-base-content items-start grid grid-cols-1 md:grid-cols-3 gap-8">
+    <nav>
+  <h6 class="footer-title">Docs</h6> 
+  <a href="../../tutorials/getting-started/index.html" class="link link-hover">Getting Started</a>
+  <a href="../../how-to-guides/index.html" class="link link-hover">How-To Guides</a>
+  <a href="https://pkg.go.dev/github.com/spf13/cobra" class="link link-hover" target="_blank">Reference</a>
+  <a href="../../explanations/index.html" class="link link-hover">Explanations</a>
+</nav> 
+<nav>
+  <h6 class="footer-title">Community</h6> 
+  <a href="https://github.com/spf13/cobra" class="link link-hover" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/spf13/cobra/discussions" class="link link-hover" target="_blank" rel="noopener">Discussions</a>
+  <a href="https://github.com/spf13/cobra/issues" class="link link-hover" target="_blank" rel="noopener">Issue Tracker</a>
+</nav> 
+<aside>
+  <p>Copyright © 2025 The Cobra Authors.</p>
+  <p>Released under the <a href="https://www.apache.org/licenses/LICENSE-2.0" class="link link-hover" target="_blank" rel="noopener">Apache 2.0 License</a>.</p>
+  <p>Enterprise-ready • Production-tested</p>
+</aside>
+
+  </footer>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en-us" data-theme="winter">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cobra &amp; Viper Fortify Security as Part of Inaugural GitHub Secure Open Source Fund | Cobra: A Commander for Modern CLI Apps</title>
+
+
+
+
+
+  
+    
+      <link rel="stylesheet" href="../../css/main.a036e6954f0228dce8c3380d73f8019b39ec8d9a181d731d8da966f04fb0ff3c.css" integrity="sha256-oDbmlU8CKNzowzgNc/gBmznsjZoYHXMdjalm8E&#43;w/zw=" crossorigin="anonymous">
+    
+  
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  const themeController = document.querySelector('.theme-controller');
+  const htmlElement = document.documentElement;
+  
+  if (themeController) {
+    
+    const savedTheme = localStorage.getItem('theme') || 'winter';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    
+    
+    themeController.checked = savedTheme === 'night';
+    
+    
+    themeController.addEventListener('change', function() {
+      const newTheme = this.checked ? 'night' : 'winter';
+      htmlElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    });
+  }
+});
+</script>
+    
+<meta name="description" content="Cobra and Viper were honored to be part of the very first cohort of the GitHub Secure Open Source Fund, advancing security for the entire Go ecosystem.">
+
+<meta property="og:title" content="Cobra &amp; Viper Fortify Security as Part of Inaugural GitHub Secure Open Source Fund">
+<meta property="og:description" content="Cobra and Viper were honored to be part of the very first cohort of the GitHub Secure Open Source Fund, advancing security for the entire Go ecosystem.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cobra.dev/blog/2025-08-11-github-opensource-fund/">
+
+</head>
+<body class="min-h-screen flex flex-col">
+  <header>
+    <div class="navbar fixed top-0 left-0 right-0 z-50 w-full bg-base-100 border-b border-base-300">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+      </div>
+      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z- p-2 shadow bg-base-100 rounded-box w-52">
+        
+          <li><a href="../../docs/index.html">Documentation</a></li>
+        
+          <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+          <li><a href="../index.html">Blog</a></li>
+        
+          <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+          <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      </ul>
+    </div>
+    <a href="../../index.html" class="btn btn-ghost text-xl">
+      <img src="../../images/logos/cobra-mascot.png" 
+           alt="Cobra Mascot" 
+           class="h-8 w-auto" />
+      <span class="ml-2">Cobra</span>
+    </a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+        <li><a href="../../docs/index.html">Documentation</a></li>
+        
+      
+        
+        <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+      
+        
+        <li><a href="../index.html">Blog</a></li>
+        
+      
+        
+      
+        
+      
+    </ul>
+  </div>
+  <div class="navbar-end hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+      
+        
+      
+        
+      
+        
+        <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+      
+        
+        <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      
+    </ul>
+    <div class="ml-4">
+      <label class="swap swap-rotate">
+  <input type="checkbox" class="theme-controller" value="night" aria-label="Toggle theme">
+  
+  
+  <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/>
+  </svg>
+  
+  
+  <svg class="swap-on h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z"/>
+  </svg>
+</label>
+    </div>
+  </div>
+</div>
+  </header>
+  <main class="flex-grow pt-16">
+    
+<div class="container mx-auto px-4 py-8 max-w-3xl">
+    <article class="prose lg:prose-xl">
+        
+        <h1>Cobra &amp; Viper Fortify Security as Part of Inaugural GitHub Secure Open Source Fund</h1>
+        <p class="text-base-content/60">
+            Published on August 11, 2025
+            
+                by Steve Francia
+            
+        </p>
+
+        <p>We are thrilled to announce that Cobra and Viper were selected to be part of the prestigious <strong>inaugural cohort</strong> of the GitHub Secure Open Source Fund. As foundational libraries within the Go ecosystem, enhancing their security is paramount, and this initiative has provided us with an unparalleled opportunity to do just that.</p>
+<p>You can read more about the program and the incredible projects that participated alongside us on the official <a href="https://github.blog/open-source/maintainers/securing-the-supply-chain-at-scale-starting-with-71-important-open-source-projects/">GitHub Blog</a>.</p>
+<p>Representing our projects in this first-ever cohort were project creator Steve Francia, along with core maintainers John McBride and Márk Sági-Kazár. Over several weeks, they participated in an intensive program led by security experts from GitHub and the broader industry.</p>
+<h2 id="our-experience-in-the-program">Our Experience in the Program</h2>
+<p>The program provided deep, hands-on training across a wide spectrum of security disciplines tailored for the unique challenges of open source projects. Key topics included:</p>
+<ul>
+<li><strong>Threat Modeling:</strong> Proactively identifying and mitigating potential security vulnerabilities in our architecture and code.</li>
+<li><strong>Secure Supply Chain:</strong> Implementing best practices for dependency management, build attestations, and generating Software Bills of Materials (SBOMs).</li>
+<li><strong>Incident Response:</strong> Developing a formal plan to effectively manage and communicate security events.</li>
+<li><strong>Advanced Tooling:</strong> Leveraging GitHub&rsquo;s advanced security features like CodeQL, Dependabot, and secret scanning to their full potential.</li>
+<li><strong>Community Security:</strong> Best practices for managing community safety and handling private vulnerability disclosures.</li>
+</ul>
+<p>The collaborative environment was one of the most valuable aspects. It was particularly gratifying to discover that <strong>over 10% of the 71 projects selected to be in the program rely on Cobra and/or Viper</strong>. We were honored to share this experience with maintainers from many of our user projects, including <a href="https://github.com/ollama/ollama">Ollama</a>, <a href="https://github.com/ente-io/ente">Ente</a>, <a href="https://github.com/caddyserver/caddy">Caddy</a>, <a href="https://github.com/fluxcd/flux2">Flux</a>, <a href="https://github.com/abiosoft/colima">Colima</a>, and <a href="https://github.com/zitadel/zitadel">ZITADEL</a>. Getting to know these talented teams, we discovered just how much we all have in common, facing similar challenges and celebrating shared successes in the open source world.</p>
+<hr>
+<h2 id="concrete-security-enhancements">Concrete Security Enhancements</h2>
+<p>Participation was not just about learning; it was about doing. We have already implemented several significant security improvements across both Cobra and Viper, with more to come:</p>
+<ul>
+<li><strong>Private Vulnerability Reporting:</strong> We have enabled GitHub&rsquo;s private vulnerability reporting feature, allowing security researchers to disclose issues to us securely and discreetly.</li>
+<li><strong>Enhanced Code Scanning:</strong> We have integrated CodeQL into our continuous integration pipelines to automatically detect vulnerabilities and security weaknesses before they reach a release.</li>
+<li><strong>Hardened Build Process:</strong> Our build and release workflows now generate attestations using GitHub Attestations and include a Software Bill of Materials (SBOM) to provide full transparency into our dependencies.</li>
+<li><strong>Formal Incident Response Plan:</strong> We are finalizing a comprehensive Incident Response Plan (IRP) to ensure we are prepared to handle any future security incidents swiftly and responsibly.</li>
+<li><strong>Improved Dependency Management:</strong> We have refined our Dependabot configuration and implemented the <code>dependency-review-action</code> to better scrutinize updates and prevent the introduction of vulnerable or maliciously licensed dependencies.</li>
+</ul>
+<p>Steve Francia, creator of Cobra and Viper, had this to say about the experience:</p>
+<blockquote>
+<p>Being part of the first-ever GitHub Secure Open Source Fund cohort was an incredible honor. Cobra and Viper are foundational to so many applications in the Go ecosystem, and this program has provided us with the tools, knowledge, and resources to significantly advance our security posture. The lessons learned and the changes we&rsquo;ve implemented will benefit every developer and organization that relies on our projects.</p></blockquote>
+<hr>
+<h2 id="the-go-advantage-a-secure-foundation-">The Go Advantage: A Secure Foundation 🛡️</h2>
+<p>Throughout the program, as we discussed security challenges with maintainers from diverse language ecosystems, a key theme emerged: the incredible security foundation provided by the Go language and its toolchain. We are immensely grateful to the Go team at Google for their foresight. Many complex security concerns that other projects grapple with are elegantly handled &ldquo;for free&rdquo; in Go.</p>
+<p>This built-in security posture allows us to focus on application-level logic, knowing that the foundation is solid. Some of the features we benefit from include:</p>
+<ul>
+<li><strong>Memory Safety:</strong> Go&rsquo;s design prevents entire classes of bugs like buffer overflows and dangling pointers that plague other systems languages.</li>
+<li><strong>Secure Supply Chain:</strong> With the <a href="https://go.dev/blog/supply-chain">Go Modules proxy and checksum database</a>, our dependency management is verifiable and resistant to many supply chain attacks.</li>
+<li><strong>Built-in Vulnerability Detection:</strong> The <a href="https://go.dev/blog/vuln">govulncheck tool</a> is integrated into the Go toolchain, allowing us and our users to easily scan for known vulnerabilities.</li>
+<li><strong>Native Fuzz Testing:</strong> <a href="https://go.dev/doc/tutorial/fuzz">Fuzzing is a first-class citizen in Go&rsquo;s standard tooling</a>, making it straightforward to discover edge cases and security issues automatically.</li>
+</ul>
+<hr>
+<h2 id="looking-forward">Looking Forward</h2>
+<p>The work of security is never finished. We want to extend a massive thank you to GitHub and the fund&rsquo;s corporate partners for this opportunity. The financial contribution provided by the fund will be invaluable in supporting the continued maintenance and security hardening of our projects.</p>
+<p>Our participation in the GitHub Secure Open Source Fund marks a significant step forward in our commitment to providing secure, reliable, and robust tools for the Go community. We are excited to continue applying these lessons and collaborating with our peers to build a more secure open source ecosystem for everyone.</p>
+
+    </article>
+</div>
+
+  </main>
+  <footer class="footer p-10 bg-base-200 text-base-content items-start grid grid-cols-1 md:grid-cols-3 gap-8">
+    <nav>
+  <h6 class="footer-title">Docs</h6> 
+  <a href="../../docs/tutorials/getting-started/index.html" class="link link-hover">Getting Started</a>
+  <a href="../../docs/how-to-guides/index.html" class="link link-hover">How-To Guides</a>
+  <a href="https://pkg.go.dev/github.com/spf13/cobra" class="link link-hover" target="_blank">Reference</a>
+  <a href="../../docs/explanations/index.html" class="link link-hover">Explanations</a>
+</nav> 
+<nav>
+  <h6 class="footer-title">Community</h6> 
+  <a href="https://github.com/spf13/cobra" class="link link-hover" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/spf13/cobra/discussions" class="link link-hover" target="_blank" rel="noopener">Discussions</a>
+  <a href="https://github.com/spf13/cobra/issues" class="link link-hover" target="_blank" rel="noopener">Issue Tracker</a>
+</nav> 
+<aside>
+  <p>Copyright © 2025 The Cobra Authors.</p>
+  <p>Released under the <a href="https://www.apache.org/licenses/LICENSE-2.0" class="link link-hover" target="_blank" rel="noopener">Apache 2.0 License</a>.</p>
+  <p>Enterprise-ready • Production-tested</p>
+</aside>
+
+  </footer>
+</body>
+</html>

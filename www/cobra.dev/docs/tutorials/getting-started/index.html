@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en-us" data-theme="winter">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Getting Started with Cobra | Cobra: A Commander for Modern CLI Apps</title>
+
+
+
+
+
+  
+    
+      <link rel="stylesheet" href="../../../css/main.a036e6954f0228dce8c3380d73f8019b39ec8d9a181d731d8da966f04fb0ff3c.css" integrity="sha256-oDbmlU8CKNzowzgNc/gBmznsjZoYHXMdjalm8E&#43;w/zw=" crossorigin="anonymous">
+    
+  
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  const themeController = document.querySelector('.theme-controller');
+  const htmlElement = document.documentElement;
+  
+  if (themeController) {
+    
+    const savedTheme = localStorage.getItem('theme') || 'winter';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    
+    
+    themeController.checked = savedTheme === 'night';
+    
+    
+    themeController.addEventListener('change', function() {
+      const newTheme = this.checked ? 'night' : 'winter';
+      htmlElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    });
+  }
+});
+</script>
+    
+<meta name="description" content="Learn how to install Cobra and create your first CLI application">
+
+<meta property="og:title" content="Getting Started with Cobra">
+<meta property="og:description" content="Learn how to install Cobra and create your first CLI application">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cobra.dev/docs/tutorials/getting-started/">
+
+</head>
+<body class="min-h-screen flex flex-col">
+  <header>
+    <div class="navbar fixed top-0 left-0 right-0 z-50 w-full bg-base-100 border-b border-base-300">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+      </div>
+      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z- p-2 shadow bg-base-100 rounded-box w-52">
+        
+          <li><a href="../../index.html">Documentation</a></li>
+        
+          <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+          <li><a href="../../../blog/index.html">Blog</a></li>
+        
+          <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+          <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      </ul>
+    </div>
+    <a href="../../../index.html" class="btn btn-ghost text-xl">
+      <img src="../../../images/logos/cobra-mascot.png" 
+           alt="Cobra Mascot" 
+           class="h-8 w-auto" />
+      <span class="ml-2">Cobra</span>
+    </a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+        <li><a href="../../index.html">Documentation</a></li>
+        
+      
+        
+        <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+      
+        
+        <li><a href="../../../blog/index.html">Blog</a></li>
+        
+      
+        
+      
+        
+      
+    </ul>
+  </div>
+  <div class="navbar-end hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+      
+        
+      
+        
+      
+        
+        <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+      
+        
+        <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      
+    </ul>
+    <div class="ml-4">
+      <label class="swap swap-rotate">
+  <input type="checkbox" class="theme-controller" value="night" aria-label="Toggle theme">
+  
+  
+  <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/>
+  </svg>
+  
+  
+  <svg class="swap-on h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z"/>
+  </svg>
+</label>
+    </div>
+  </div>
+</div>
+  </header>
+  <main class="flex-grow pt-16">
+    
+<div class="drawer lg:drawer-open min-h-screen">
+    <input id="doc-drawer" type="checkbox" class="drawer-toggle" />
+    
+    <div class="drawer-content">
+        <label for="doc-drawer" class="btn btn-square btn-ghost lg:hidden fixed top-4 right-4 z-50">
+            <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </label>
+        
+        <div class="container mx-auto p-4 lg:p-8">
+            <article class="prose max-w-none">
+                
+                
+                <h1 id="getting-started-with-cobra">Getting Started with Cobra</h1>
+<p>Welcome to Cobra! This tutorial will guide you through the essentials of installing Cobra and creating your first command-line application. By the end of this tutorial, you&rsquo;ll have a working CLI application with your own custom command.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>Before we begin, make sure you have:</p>
+<ul>
+<li>Go 1.21 or later installed on your system</li>
+<li>Basic familiarity with Go development</li>
+<li>A terminal or command prompt</li>
+</ul>
+<aside class="my-6 rounded-xl border border-info/30 bg-info/10 p-4 md:p-5 shadow-sm" role="note" aria-label="Note">
+  <div class="flex items-start gap-4">
+    <div class="mt-1 shrink-0 text-info">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-8 h-8 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="prose max-w-none">
+      <strong>New to Go?</strong> Visit <a href="https://golang.org/doc/install">golang.org</a> for installation instructions and the <a href="https://tour.golang.org/">Tour of Go</a> for a quick introduction to the language.
+    </div>
+  </div>
+</aside>
+<h2 id="step-1-install-cobra-and-cobra-cli">Step 1: Install Cobra and cobra-cli</h2>
+<p>First, let&rsquo;s install the Cobra library and the cobra-cli tool that will help us generate our application structure:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go get -u github.com/spf13/cobra@latest</code></pre></div>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go install github.com/spf13/cobra-cli@latest</code></pre></div>
+<p>The first command adds Cobra as a dependency, while the second installs the cobra-cli generator tool that makes creating new applications and commands much easier.</p>
+<h2 id="step-2-create-your-application">Step 2: Create Your Application</h2>
+<p>Now let&rsquo;s create your first CLI application using the cobra-cli tool:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>cobra-cli init my-cli</code></pre><pre><code>Your Cobra application is ready at my-cli</code></pre><pre><code>Add commands to your application by using the `add` command</code></pre></div>
+<p>This creates a new directory called <code>my-cli</code> with a complete Go module and basic Cobra application structure. Let&rsquo;s explore what was created:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>cd my-cli</code></pre><pre data-prefix="$"><code>ls -la</code></pre><pre><code>total 16</code></pre><pre><code>drwxr-xr-x   6 user  staff   192 Aug 10 12:00 .</code></pre><pre><code>drwxr-xr-x   3 user  staff    96 Aug 10 12:00 ..</code></pre><pre><code>drwxr-xr-x   3 user  staff    96 Aug 10 12:00 cmd</code></pre><pre><code>-rw-r--r--   1 user  staff    87 Aug 10 12:00 go.mod</code></pre><pre><code>-rw-r--r--   1 user  staff   155 Aug 10 12:00 go.sum</code></pre><pre><code>-rw-r--r--   1 user  staff   615 Aug 10 12:00 main.go</code></pre></div>
+<h2 id="step-3-test-your-base-application">Step 3: Test Your Base Application</h2>
+<p>Let&rsquo;s test the basic application that was generated:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go run main.go</code></pre><pre><code>A longer description that spans multiple lines and likely contains</code></pre><pre><code>examples and usage of using your application. For example:</code></pre><pre><code>Cobra is a CLI library for Go that empowers applications.</code></pre><pre><code>This application is a tool to generate the needed files</code></pre><pre><code>to quickly create a Cobra application.</code></pre></div>
+<p>Great! Your base application is working. You can also test the built-in help:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go run main.go --help</code></pre><pre><code>A longer description that spans multiple lines and likely contains</code></pre><pre><code>examples and usage of using your application. For example:</code></pre><pre><code>Cobra is a CLI library for Go that empowers applications.</code></pre><pre><code>This application is a tool to generate the needed files</code></pre><pre><code>to quickly create a Cobra application.</code></pre><pre><code>Usage:</code></pre><pre><code>my-cli [flags]</code></pre><pre><code>Flags:</code></pre><pre><code>-h, --help   help for my-cli</code></pre></div>
+<h2 id="step-4-add-your-first-command">Step 4: Add Your First Command</h2>
+<p>Now let&rsquo;s add a custom command to make your CLI more interesting:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>cobra-cli add hello</code></pre><pre><code>hello created at cmd/hello.go</code></pre></div>
+<p>This creates a new file <code>cmd/hello.go</code> with a <code>hello</code> command. Let&rsquo;s test it:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go run main.go hello</code></pre><pre><code>hello called</code></pre></div>
+<p>Perfect! You now have a working command. Let&rsquo;s see how it appears in the help:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go run main.go --help</code></pre><pre><code>A longer description that spans multiple lines and likely contains</code></pre><pre><code>examples and usage of using your application. For example:</code></pre><pre><code>Cobra is a CLI library for Go that empowers applications.</code></pre><pre><code>This application is a tool to generate the needed files</code></pre><pre><code>to quickly create a Cobra application.</code></pre><pre><code>Usage:</code></pre><pre><code>my-cli [command]</code></pre><pre><code>Available Commands:</code></pre><pre><code>completion  Generate the autocompletion script for the specified shell</code></pre><pre><code>hello       A brief description of your command</code></pre><pre><code>help        Help about any command</code></pre><pre><code>Flags:</code></pre><pre><code>-h, --help   help for my-cli</code></pre><pre><code>Use &#34;my-cli [command] --help&#34; for more information about a command.</code></pre></div>
+<h2 id="step-5-customize-your-command">Step 5: Customize Your Command</h2>
+<p>Let&rsquo;s make the hello command more interesting by editing the generated file. Open <code>cmd/hello.go</code> and you&rsquo;ll see the basic structure that cobra-cli created.</p>
+<p>The key part is the <code>Run</code> function where you can add your custom logic:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go run main.go hello</code></pre><pre><code>Hello from your new Cobra CLI application!</code></pre></div>
+<p>You can also add flags to your command. Try the built-in help for your hello command:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go run main.go hello --help</code></pre><pre><code>A brief description of your command</code></pre><pre><code>Usage:</code></pre><pre><code>my-cli hello [flags]</code></pre><pre><code>Flags:</code></pre><pre><code>-h, --help   help for hello</code></pre></div>
+<h2 id="step-6-build-your-application">Step 6: Build Your Application</h2>
+<p>Finally, let&rsquo;s build your CLI application into an executable:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go build -o my-cli</code></pre><pre data-prefix="$"><code>./my-cli hello</code></pre><pre><code>Hello from your new Cobra CLI application!</code></pre></div>
+<aside class="my-6 rounded-xl border border-info/30 bg-info/10 p-4 md:p-5 shadow-sm" role="note" aria-label="Note">
+  <div class="flex items-start gap-4">
+    <div class="mt-1 shrink-0 text-info">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-8 h-8 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="prose max-w-none">
+      <strong>Congratulations!</strong> You&rsquo;ve successfully created your first Cobra CLI application. You now have a working command-line tool that you can extend with additional commands and functionality.
+    </div>
+  </div>
+</aside>
+<h2 id="next-steps">Next Steps</h2>
+<p>Now that you have a working Cobra application, you can:</p>
+<ul>
+<li>Add more commands with <code>cobra-cli add [command-name]</code></li>
+<li>Learn about flags and arguments in the <a href="https://cobra.dev/docs/tutorials/my-first-cli">My First CLI</a> tutorial</li>
+<li>Explore command customization in the <a href="https://cobra.dev/docs/tutorials/customizing-your-cli">Customizing Your CLI</a> tutorial</li>
+<li>Read the <a href="https://cobra.dev/docs/user-guide/">User Guide</a> for comprehensive documentation</li>
+</ul>
+<p>Happy coding with Cobra!</p>
+
+            </article>
+        </div>
+    </div> 
+
+    <div class="drawer-side">
+        <label for="doc-drawer" class="drawer-overlay"></label> 
+        <aside class="bg-base-200 w-72 min-w-[18rem] max-w-[18rem] flex-none min-h-full p-4 overflow-x-hidden overflow-y-auto">
+            <h2 class="text-xl font-bold mb-4 p-2">Documentation</h2>
+
+<ul class="menu w-full overflow-x-hidden">
+    
+    
+
+    
+        <li>
+            <details open>
+                <summary class="w-full break-words whitespace-normal">Tutorials</summary>
+                <ul>
+                    
+                        <li class="active">
+                            <a class="w-full whitespace-normal break-words" href="index.html">Getting Started with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../first-cli/index.html">My First CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../12-factor-app/index.html">Building a 12-Factor App with Viper Integration</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../customizing-cli/index.html">Customizing Your CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">How-To Guides</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/shell-completion/index.html">Shell Completion</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-commands/index.html">Working with Commands</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/clis-for-llms/index.html">Generate LLM‑Ready CLI Docs with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-flags/index.html">Working with Flags</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/context-and-tracing/index.html">Context &amp; Tracing Support</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Explanations</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/philosophy/index.html">Philosophy of Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/enterprise-guide/index.html">Enterprise Guide to Cobra</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Learning Resources</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/creators-corner/index.html">The Creator&#39;s Corner</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/learning-journey/index.html">The Cobra &amp; Viper Journey</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/books-and-references/index.html">Books &amp; References</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/community-knowledge/index.html">Community Knowledge Base</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Examples</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/01-text-formatter/index.html">Text Formatter CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/02-task-manager/index.html">Task Manager CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/03-api-inspector/index.html">API Inspector CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+</ul>
+        </aside>
+    </div>
+</div>
+
+  </main>
+  <footer class="footer p-10 bg-base-200 text-base-content items-start grid grid-cols-1 md:grid-cols-3 gap-8">
+    <nav>
+  <h6 class="footer-title">Docs</h6> 
+  <a href="index.html" class="link link-hover">Getting Started</a>
+  <a href="../../how-to-guides/index.html" class="link link-hover">How-To Guides</a>
+  <a href="https://pkg.go.dev/github.com/spf13/cobra" class="link link-hover" target="_blank">Reference</a>
+  <a href="../../explanations/index.html" class="link link-hover">Explanations</a>
+</nav> 
+<nav>
+  <h6 class="footer-title">Community</h6> 
+  <a href="https://github.com/spf13/cobra" class="link link-hover" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/spf13/cobra/discussions" class="link link-hover" target="_blank" rel="noopener">Discussions</a>
+  <a href="https://github.com/spf13/cobra/issues" class="link link-hover" target="_blank" rel="noopener">Issue Tracker</a>
+</nav> 
+<aside>
+  <p>Copyright © 2025 The Cobra Authors.</p>
+  <p>Released under the <a href="https://www.apache.org/licenses/LICENSE-2.0" class="link link-hover" target="_blank" rel="noopener">Apache 2.0 License</a>.</p>
+  <p>Enterprise-ready • Production-tested</p>
+</aside>
+
+  </footer>
+</body>
+</html>

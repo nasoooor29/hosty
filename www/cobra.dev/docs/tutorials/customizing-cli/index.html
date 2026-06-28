@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en-us" data-theme="winter">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customizing Your CLI | Cobra: A Commander for Modern CLI Apps</title>
+
+
+
+
+
+  
+    
+      <link rel="stylesheet" href="../../../css/main.a036e6954f0228dce8c3380d73f8019b39ec8d9a181d731d8da966f04fb0ff3c.css" integrity="sha256-oDbmlU8CKNzowzgNc/gBmznsjZoYHXMdjalm8E&#43;w/zw=" crossorigin="anonymous">
+    
+  
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  const themeController = document.querySelector('.theme-controller');
+  const htmlElement = document.documentElement;
+  
+  if (themeController) {
+    
+    const savedTheme = localStorage.getItem('theme') || 'winter';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    
+    
+    themeController.checked = savedTheme === 'night';
+    
+    
+    themeController.addEventListener('change', function() {
+      const newTheme = this.checked ? 'night' : 'winter';
+      htmlElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    });
+  }
+});
+</script>
+    
+<meta name="description" content="Learn how to customize your Cobra CLI with flags, descriptions, and configuration.">
+
+<meta property="og:title" content="Customizing Your CLI">
+<meta property="og:description" content="Learn how to customize your Cobra CLI with flags, descriptions, and configuration.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cobra.dev/docs/tutorials/customizing-cli/">
+
+</head>
+<body class="min-h-screen flex flex-col">
+  <header>
+    <div class="navbar fixed top-0 left-0 right-0 z-50 w-full bg-base-100 border-b border-base-300">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+      </div>
+      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z- p-2 shadow bg-base-100 rounded-box w-52">
+        
+          <li><a href="../../index.html">Documentation</a></li>
+        
+          <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+          <li><a href="../../../blog/index.html">Blog</a></li>
+        
+          <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+          <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      </ul>
+    </div>
+    <a href="../../../index.html" class="btn btn-ghost text-xl">
+      <img src="../../../images/logos/cobra-mascot.png" 
+           alt="Cobra Mascot" 
+           class="h-8 w-auto" />
+      <span class="ml-2">Cobra</span>
+    </a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+        <li><a href="../../index.html">Documentation</a></li>
+        
+      
+        
+        <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+      
+        
+        <li><a href="../../../blog/index.html">Blog</a></li>
+        
+      
+        
+      
+        
+      
+    </ul>
+  </div>
+  <div class="navbar-end hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+      
+        
+      
+        
+      
+        
+        <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+      
+        
+        <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      
+    </ul>
+    <div class="ml-4">
+      <label class="swap swap-rotate">
+  <input type="checkbox" class="theme-controller" value="night" aria-label="Toggle theme">
+  
+  
+  <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/>
+  </svg>
+  
+  
+  <svg class="swap-on h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z"/>
+  </svg>
+</label>
+    </div>
+  </div>
+</div>
+  </header>
+  <main class="flex-grow pt-16">
+    
+<div class="drawer lg:drawer-open min-h-screen">
+    <input id="doc-drawer" type="checkbox" class="drawer-toggle" />
+    
+    <div class="drawer-content">
+        <label for="doc-drawer" class="btn btn-square btn-ghost lg:hidden fixed top-4 right-4 z-50">
+            <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </label>
+        
+        <div class="container mx-auto p-4 lg:p-8">
+            <article class="prose max-w-none">
+                
+                
+                <h1 id="customizing-your-cli">Customizing Your CLI</h1>
+<p>In this tutorial, we&rsquo;ll build upon the basic CLI from the <a href="../first-cli/index.html">previous tutorial</a> and add customization features like flags, custom descriptions, and configuration options.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Completed the <a href="../first-cli/index.html">My First CLI</a> tutorial</li>
+<li>Your <code>my-cli</code> project from the previous tutorial</li>
+</ul>
+<h2 id="steps">Steps</h2>
+<ol>
+<li>
+<p><strong>Customize the Root Command Description</strong></p>
+<p>Let&rsquo;s start by updating the main application description. Open the <code>cmd/root.go</code> file and see how we transform a basic command into a professional one:</p>
+<div class="my-4 not-prose">
+  <div class="grid grid-cols-2 gap-0 rounded-lg overflow-hidden border border-base-300">
+    
+    <div class="flex flex-col">
+      <div class="p-2 bg-error/10 border-b border-error/20 border-r border-base-300">
+        <span class="text-xs font-medium text-error">Before</span>
+      </div>
+      <div class="bg-neutral text-neutral-content font-mono text-sm border-r border-base-300" style="background-color:#0d1117;"><pre class="p-4 m-0 overflow-auto" style="white-space: pre; line-height: 1.4;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">var</span> rootCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>     Use:   <span style="color:#a5d6ff">&#34;my-cli&#34;</span>,
+</span></span><span style="display:flex;"><span>     Short: <span style="color:#a5d6ff">&#34;A brief description of your application&#34;</span>,
+</span></span><span style="display:flex;"><span>     Long: <span style="color:#a5d6ff">`A longer description that spans multiple lines and likely contains
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">   examples and usage of using your application. For example:
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">   Cobra is a CLI library for Go that empowers applications.`</span>,
+</span></span><span style="display:flex;"><span>     <span style="color:#8b949e;font-style:italic">// Uncomment the following line if your bare application</span>
+</span></span><span style="display:flex;"><span>     <span style="color:#8b949e;font-style:italic">// has an action associated with it:</span>
+</span></span><span style="display:flex;"><span>     <span style="color:#8b949e;font-style:italic">// Run: func(cmd *cobra.Command, args []string) { },</span>
+</span></span><span style="display:flex;"><span>   }</span></span></code></pre></div></code></pre>
+      </div>
+    </div>
+    
+    
+    <div class="flex flex-col">
+      <div class="p-2 bg-success/10 border-b border-success/20">
+        <span class="text-xs font-medium text-success">After</span>
+      </div>
+      <div class="bg-neutral text-neutral-content font-mono text-sm" style="background-color:#0d1117;"><pre class="p-4 m-0 overflow-auto" style="white-space: pre; line-height: 1.4;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">var</span> rootCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>     Use:   <span style="color:#a5d6ff">&#34;my-cli&#34;</span>,
+</span></span><span style="display:flex;"><span>     Short: <span style="color:#a5d6ff">&#34;A powerful CLI tool built with Cobra&#34;</span>,
+</span></span><span style="display:flex;"><span>     Long: <span style="color:#a5d6ff">`My CLI is a demonstration application built with Cobra.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">   
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">   This application shows how to create professional command-line
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">   tools with proper flag handling, subcommands, and configuration.`</span>,
+</span></span><span style="display:flex;"><span>     <span style="color:#8b949e;font-style:italic">// Uncomment the following line if your bare application</span>
+</span></span><span style="display:flex;"><span>     <span style="color:#8b949e;font-style:italic">// has an action associated with it:</span>
+</span></span><span style="display:flex;"><span>     <span style="color:#8b949e;font-style:italic">// Run: func(cmd *cobra.Command, args []string) { },</span>
+</span></span><span style="display:flex;"><span>   }</span></span></code></pre></div></code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+</li>
+<li>
+<p><strong>Add Global Flags</strong></p>
+<p>Let&rsquo;s see how adding global flags transforms your CLI from basic to feature-rich. Here&rsquo;s how the <code>init()</code> function evolves:</p>
+<div class="my-4 not-prose">
+  <div class="grid grid-cols-2 gap-0 rounded-lg overflow-hidden border border-base-300">
+    
+    <div class="flex flex-col">
+      <div class="p-2 bg-error/10 border-b border-error/20 border-r border-base-300">
+        <span class="text-xs font-medium text-error">Before</span>
+      </div>
+      <div class="bg-neutral text-neutral-content font-mono text-sm border-r border-base-300" style="background-color:#0d1117;"><pre class="p-4 m-0 overflow-auto" style="white-space: pre; line-height: 1.4;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>     rootCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">BoolP</span>(<span style="color:#a5d6ff">&#34;toggle&#34;</span>, <span style="color:#a5d6ff">&#34;t&#34;</span>, <span style="color:#79c0ff">false</span>, <span style="color:#a5d6ff">&#34;Help message for toggle&#34;</span>)
+</span></span><span style="display:flex;"><span>   }</span></span></code></pre></div></code></pre>
+      </div>
+    </div>
+    
+    
+    <div class="flex flex-col">
+      <div class="p-2 bg-success/10 border-b border-success/20">
+        <span class="text-xs font-medium text-success">After</span>
+      </div>
+      <div class="bg-neutral text-neutral-content font-mono text-sm" style="background-color:#0d1117;"><pre class="p-4 m-0 overflow-auto" style="white-space: pre; line-height: 1.4;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">var</span> verbose <span style="color:#ff7b72">bool</span>
+</span></span><span style="display:flex;"><span>   
+</span></span><span style="display:flex;"><span>   <span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>     rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">BoolVarP</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>verbose, <span style="color:#a5d6ff">&#34;verbose&#34;</span>, <span style="color:#a5d6ff">&#34;v&#34;</span>, <span style="color:#79c0ff">false</span>, <span style="color:#a5d6ff">&#34;verbose output&#34;</span>)
+</span></span><span style="display:flex;"><span>     rootCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">BoolP</span>(<span style="color:#a5d6ff">&#34;toggle&#34;</span>, <span style="color:#a5d6ff">&#34;t&#34;</span>, <span style="color:#79c0ff">false</span>, <span style="color:#a5d6ff">&#34;Help message for toggle&#34;</span>)
+</span></span><span style="display:flex;"><span>   }</span></span></code></pre></div></code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+</li>
+<li>
+<p><strong>Enhance the Serve Command</strong></p>
+<p>Watch how a simple serve command evolves into a fully-featured server command with flags and verbose output:</p>
+<div class="my-4 not-prose">
+  <div class="grid grid-cols-2 gap-0 rounded-lg overflow-hidden border border-base-300">
+    
+    <div class="flex flex-col">
+      <div class="p-2 bg-error/10 border-b border-error/20 border-r border-base-300">
+        <span class="text-xs font-medium text-error">Before</span>
+      </div>
+      <div class="bg-neutral text-neutral-content font-mono text-sm border-r border-base-300" style="background-color:#0d1117;"><pre class="p-4 m-0 overflow-auto" style="white-space: pre; line-height: 1.4;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">var</span> serveCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>     Use:   <span style="color:#a5d6ff">&#34;serve&#34;</span>,
+</span></span><span style="display:flex;"><span>     Short: <span style="color:#a5d6ff">&#34;A brief description of your command&#34;</span>,
+</span></span><span style="display:flex;"><span>     Long: <span style="color:#a5d6ff">`A longer description that spans multiple lines and likely contains
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">   examples and usage of using your command.`</span>,
+</span></span><span style="display:flex;"><span>     Run: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>       fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(<span style="color:#a5d6ff">&#34;serve called&#34;</span>)
+</span></span><span style="display:flex;"><span>     },
+</span></span><span style="display:flex;"><span>   }
+</span></span><span style="display:flex;"><span>   
+</span></span><span style="display:flex;"><span>   <span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>     rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(serveCmd)
+</span></span><span style="display:flex;"><span>   }</span></span></code></pre></div></code></pre>
+      </div>
+    </div>
+    
+    
+    <div class="flex flex-col">
+      <div class="p-2 bg-success/10 border-b border-success/20">
+        <span class="text-xs font-medium text-success">After</span>
+      </div>
+      <div class="bg-neutral text-neutral-content font-mono text-sm" style="background-color:#0d1117;"><pre class="p-4 m-0 overflow-auto" style="white-space: pre; line-height: 1.4;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">var</span> port <span style="color:#ff7b72">int</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff7b72">var</span> host <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>   
+</span></span><span style="display:flex;"><span>   <span style="color:#ff7b72">var</span> serveCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>     Use:   <span style="color:#a5d6ff">&#34;serve&#34;</span>,
+</span></span><span style="display:flex;"><span>     Short: <span style="color:#a5d6ff">&#34;Start the application server&#34;</span>,
+</span></span><span style="display:flex;"><span>     Long: <span style="color:#a5d6ff">`Start the application server on the specified host and port.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">   
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">   The serve command will start a web server that can handle requests
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">   and provide API endpoints for your application.`</span>,
+</span></span><span style="display:flex;"><span>     Run: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>       <span style="color:#ff7b72">if</span> verbose {
+</span></span><span style="display:flex;"><span>         fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Starting server on %s:%d\n&#34;</span>, host, port)
+</span></span><span style="display:flex;"><span>         fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(<span style="color:#a5d6ff">&#34;Verbose mode enabled&#34;</span>)
+</span></span><span style="display:flex;"><span>       } <span style="color:#ff7b72">else</span> {
+</span></span><span style="display:flex;"><span>         fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Server starting on %s:%d\n&#34;</span>, host, port)
+</span></span><span style="display:flex;"><span>       }
+</span></span><span style="display:flex;"><span>     },
+</span></span><span style="display:flex;"><span>   }
+</span></span><span style="display:flex;"><span>   
+</span></span><span style="display:flex;"><span>   <span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>     rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(serveCmd)
+</span></span><span style="display:flex;"><span>     serveCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">IntVarP</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>port, <span style="color:#a5d6ff">&#34;port&#34;</span>, <span style="color:#a5d6ff">&#34;p&#34;</span>, <span style="color:#a5d6ff">8080</span>, <span style="color:#a5d6ff">&#34;Port to run the server on&#34;</span>)
+</span></span><span style="display:flex;"><span>     serveCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVarP</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>host, <span style="color:#a5d6ff">&#34;host&#34;</span>, <span style="color:#a5d6ff">&#34;H&#34;</span>, <span style="color:#a5d6ff">&#34;localhost&#34;</span>, <span style="color:#a5d6ff">&#34;Host to bind the server to&#34;</span>)
+</span></span><span style="display:flex;"><span>   }</span></span></code></pre></div></code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+</li>
+<li>
+<p><strong>Test Your Enhanced CLI</strong></p>
+<p>Build and test your updated CLI:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go build -o my-cli</code></pre><pre data-prefix="$"><code>./my-cli --help</code></pre><pre data-prefix=">"><code class="text-warning">A powerful CLI tool built with Cobra</code></pre><pre data-prefix=">"><code class="text-warning"></code></pre><pre data-prefix=">"><code class="text-warning">My CLI is a demonstration application built with Cobra.</code></pre><pre data-prefix=">"><code class="text-warning"></code></pre><pre data-prefix=">"><code class="text-warning">This application shows how to create professional command-line</code></pre><pre data-prefix=">"><code class="text-warning">tools with proper flag handling, subcommands, and configuration.</code></pre><pre data-prefix=">"><code class="text-warning"></code></pre><pre data-prefix=">"><code class="text-warning">Usage:</code></pre><pre data-prefix=">"><code class="text-warning">my-cli [command]</code></pre><pre data-prefix=">"><code class="text-warning"></code></pre><pre data-prefix=">"><code class="text-warning">Available Commands:</code></pre><pre data-prefix=">"><code class="text-warning">completion  Generate the autocompletion script for the specified shell</code></pre><pre data-prefix=">"><code class="text-warning">help        Help about any command</code></pre><pre data-prefix=">"><code class="text-warning">serve       Start the application server</code></pre><pre data-prefix=">"><code class="text-warning"></code></pre><pre data-prefix=">"><code class="text-warning">Flags:</code></pre><pre data-prefix=">"><code class="text-warning">-h, --help      help for my-cli</code></pre><pre data-prefix=">"><code class="text-warning">-t, --toggle    Help message for toggle</code></pre><pre data-prefix=">"><code class="text-warning">-v, --verbose   verbose output</code></pre></div>
+</li>
+<li>
+<p><strong>Test the Serve Command with Flags</strong></p>
+<p>Try out the serve command with different flag combinations:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>./my-cli serve --help</code></pre><pre data-prefix=">"><code class="text-warning">Start the application server on the specified host and port.</code></pre><pre data-prefix=">"><code class="text-warning"></code></pre><pre data-prefix=">"><code class="text-warning">The serve command will start a web server that can handle requests</code></pre><pre data-prefix=">"><code class="text-warning">and provide API endpoints for your application.</code></pre><pre data-prefix=">"><code class="text-warning"></code></pre><pre data-prefix=">"><code class="text-warning">Usage:</code></pre><pre data-prefix=">"><code class="text-warning">my-cli serve [flags]</code></pre><pre data-prefix=">"><code class="text-warning"></code></pre><pre data-prefix=">"><code class="text-warning">Flags:</code></pre><pre data-prefix=">"><code class="text-warning">-h, --help          help for serve</code></pre><pre data-prefix=">"><code class="text-warning">-H, --host string   Host to bind the server to (default &#34;localhost&#34;)</code></pre><pre data-prefix=">"><code class="text-warning">-p, --port int      Port to run the server on (default 8080)</code></pre><pre data-prefix=">"><code class="text-warning"></code></pre><pre data-prefix=">"><code class="text-warning">Global Flags:</code></pre><pre data-prefix=">"><code class="text-warning">-v, --verbose   verbose output</code></pre></div>
+<p>Test with custom port and verbose mode:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>./my-cli serve --port 3000 --host 0.0.0.0 --verbose</code></pre><pre data-prefix=">"><code class="text-warning">Starting server on 0.0.0.0:3000</code></pre><pre data-prefix=">"><code class="text-warning">Verbose mode enabled</code></pre></div>
+</li>
+<li>
+<p><strong>Add Input Validation</strong></p>
+<p>See how adding validation transforms your command from basic functionality to production-ready code:</p>
+<div class="my-4 not-prose">
+  <div class="grid grid-cols-2 gap-0 rounded-lg overflow-hidden border border-base-300">
+    
+    <div class="flex flex-col">
+      <div class="p-2 bg-error/10 border-b border-error/20 border-r border-base-300">
+        <span class="text-xs font-medium text-error">Before</span>
+      </div>
+      <div class="bg-neutral text-neutral-content font-mono text-sm border-r border-base-300" style="background-color:#0d1117;"><pre class="p-4 m-0 overflow-auto" style="white-space: pre; line-height: 1.4;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span>Run: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>     <span style="color:#ff7b72">if</span> verbose {
+</span></span><span style="display:flex;"><span>       fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Starting server on %s:%d\n&#34;</span>, host, port)
+</span></span><span style="display:flex;"><span>       fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(<span style="color:#a5d6ff">&#34;Verbose mode enabled&#34;</span>)
+</span></span><span style="display:flex;"><span>     } <span style="color:#ff7b72">else</span> {
+</span></span><span style="display:flex;"><span>       fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Server starting on %s:%d\n&#34;</span>, host, port)
+</span></span><span style="display:flex;"><span>     }
+</span></span><span style="display:flex;"><span>   },</span></span></code></pre></div></code></pre>
+      </div>
+    </div>
+    
+    
+    <div class="flex flex-col">
+      <div class="p-2 bg-success/10 border-b border-success/20">
+        <span class="text-xs font-medium text-success">After</span>
+      </div>
+      <div class="bg-neutral text-neutral-content font-mono text-sm" style="background-color:#0d1117;"><pre class="p-4 m-0 overflow-auto" style="white-space: pre; line-height: 1.4;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span>Run: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>     <span style="color:#ff7b72">if</span> port &lt; <span style="color:#a5d6ff">1</span> <span style="color:#ff7b72;font-weight:bold">||</span> port &gt; <span style="color:#a5d6ff">65535</span> {
+</span></span><span style="display:flex;"><span>       fmt.<span style="color:#d2a8ff;font-weight:bold">Fprintf</span>(os.Stderr, <span style="color:#a5d6ff">&#34;Error: port must be between 1 and 65535\n&#34;</span>)
+</span></span><span style="display:flex;"><span>       os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>     }
+</span></span><span style="display:flex;"><span>     
+</span></span><span style="display:flex;"><span>     <span style="color:#ff7b72">if</span> verbose {
+</span></span><span style="display:flex;"><span>       fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Starting server on %s:%d\n&#34;</span>, host, port)
+</span></span><span style="display:flex;"><span>       fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(<span style="color:#a5d6ff">&#34;Verbose mode enabled&#34;</span>)
+</span></span><span style="display:flex;"><span>       fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(<span style="color:#a5d6ff">&#34;Configuration validated successfully&#34;</span>)
+</span></span><span style="display:flex;"><span>     } <span style="color:#ff7b72">else</span> {
+</span></span><span style="display:flex;"><span>       fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Server starting on %s:%d\n&#34;</span>, host, port)
+</span></span><span style="display:flex;"><span>     }
+</span></span><span style="display:flex;"><span>   },</span></span></code></pre></div></code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+</li>
+</ol>
+<h2 id="summary">Summary</h2>
+<p>In this tutorial, you&rsquo;ve learned how to:</p>
+<ul>
+<li>Customize command descriptions with the <code>Short</code> and <code>Long</code> fields</li>
+<li>Add global flags that work across all commands using <code>PersistentFlags()</code></li>
+<li>Create command-specific flags with <code>Flags()</code></li>
+<li>Use different flag types (<code>bool</code>, <code>int</code>, <code>string</code>)</li>
+<li>Implement flag shortcuts with single letters</li>
+<li>Add basic input validation</li>
+<li>Access global flags from subcommands</li>
+</ul>
+<p>Your CLI now has proper help text, configurable options, and professional command-line behavior!</p>
+<aside class="my-6 rounded-xl border border-info/30 bg-info/10 p-4 md:p-5 shadow-sm" role="note" aria-label="Note">
+  <div class="flex items-start gap-4">
+    <div class="mt-1 shrink-0 text-info">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-8 h-8 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="prose max-w-none">
+      Remember to always validate user input, especially when dealing with network ports, file paths, or other system resources.
+    </div>
+  </div>
+</aside>
+<h2 id="next-steps">Next Steps</h2>
+<ul>
+<li>Try adding more commands with <code>cobra-cli add [command-name]</code></li>
+<li>Explore configuration files with Viper integration</li>
+<li>Add persistent configuration and environment variable support</li>
+</ul>
+
+            </article>
+        </div>
+    </div> 
+
+    <div class="drawer-side">
+        <label for="doc-drawer" class="drawer-overlay"></label> 
+        <aside class="bg-base-200 w-72 min-w-[18rem] max-w-[18rem] flex-none min-h-full p-4 overflow-x-hidden overflow-y-auto">
+            <h2 class="text-xl font-bold mb-4 p-2">Documentation</h2>
+
+<ul class="menu w-full overflow-x-hidden">
+    
+    
+
+    
+        <li>
+            <details open>
+                <summary class="w-full break-words whitespace-normal">Tutorials</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../getting-started/index.html">Getting Started with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../first-cli/index.html">My First CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../12-factor-app/index.html">Building a 12-Factor App with Viper Integration</a>
+                        </li>
+                    
+                        <li class="active">
+                            <a class="w-full whitespace-normal break-words" href="index.html">Customizing Your CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">How-To Guides</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/shell-completion/index.html">Shell Completion</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-commands/index.html">Working with Commands</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/clis-for-llms/index.html">Generate LLM‑Ready CLI Docs with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-flags/index.html">Working with Flags</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/context-and-tracing/index.html">Context &amp; Tracing Support</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Explanations</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/philosophy/index.html">Philosophy of Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/enterprise-guide/index.html">Enterprise Guide to Cobra</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Learning Resources</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/creators-corner/index.html">The Creator&#39;s Corner</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/learning-journey/index.html">The Cobra &amp; Viper Journey</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/books-and-references/index.html">Books &amp; References</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/community-knowledge/index.html">Community Knowledge Base</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Examples</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/01-text-formatter/index.html">Text Formatter CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/02-task-manager/index.html">Task Manager CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/03-api-inspector/index.html">API Inspector CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+</ul>
+        </aside>
+    </div>
+</div>
+
+  </main>
+  <footer class="footer p-10 bg-base-200 text-base-content items-start grid grid-cols-1 md:grid-cols-3 gap-8">
+    <nav>
+  <h6 class="footer-title">Docs</h6> 
+  <a href="../getting-started/index.html" class="link link-hover">Getting Started</a>
+  <a href="../../how-to-guides/index.html" class="link link-hover">How-To Guides</a>
+  <a href="https://pkg.go.dev/github.com/spf13/cobra" class="link link-hover" target="_blank">Reference</a>
+  <a href="../../explanations/index.html" class="link link-hover">Explanations</a>
+</nav> 
+<nav>
+  <h6 class="footer-title">Community</h6> 
+  <a href="https://github.com/spf13/cobra" class="link link-hover" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/spf13/cobra/discussions" class="link link-hover" target="_blank" rel="noopener">Discussions</a>
+  <a href="https://github.com/spf13/cobra/issues" class="link link-hover" target="_blank" rel="noopener">Issue Tracker</a>
+</nav> 
+<aside>
+  <p>Copyright © 2025 The Cobra Authors.</p>
+  <p>Released under the <a href="https://www.apache.org/licenses/LICENSE-2.0" class="link link-hover" target="_blank" rel="noopener">Apache 2.0 License</a>.</p>
+  <p>Enterprise-ready • Production-tested</p>
+</aside>
+
+  </footer>
+</body>
+</html>

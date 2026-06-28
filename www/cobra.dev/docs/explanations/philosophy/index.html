@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en-us" data-theme="winter">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Philosophy of Cobra | Cobra: A Commander for Modern CLI Apps</title>
+
+
+
+
+
+  
+    
+      <link rel="stylesheet" href="../../../css/main.a036e6954f0228dce8c3380d73f8019b39ec8d9a181d731d8da966f04fb0ff3c.css" integrity="sha256-oDbmlU8CKNzowzgNc/gBmznsjZoYHXMdjalm8E&#43;w/zw=" crossorigin="anonymous">
+    
+  
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  const themeController = document.querySelector('.theme-controller');
+  const htmlElement = document.documentElement;
+  
+  if (themeController) {
+    
+    const savedTheme = localStorage.getItem('theme') || 'winter';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    
+    
+    themeController.checked = savedTheme === 'night';
+    
+    
+    themeController.addEventListener('change', function() {
+      const newTheme = this.checked ? 'night' : 'winter';
+      htmlElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    });
+  }
+});
+</script>
+    
+<meta name="description" content="Understanding Cobra&#39;s core design principles: CLI as UI, Convention Over Configuration, and Batteries Included But Swappable">
+
+<meta property="og:title" content="Philosophy of Cobra">
+<meta property="og:description" content="Understanding Cobra&#39;s core design principles: CLI as UI, Convention Over Configuration, and Batteries Included But Swappable">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cobra.dev/docs/explanations/philosophy/">
+
+</head>
+<body class="min-h-screen flex flex-col">
+  <header>
+    <div class="navbar fixed top-0 left-0 right-0 z-50 w-full bg-base-100 border-b border-base-300">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+      </div>
+      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z- p-2 shadow bg-base-100 rounded-box w-52">
+        
+          <li><a href="../../index.html">Documentation</a></li>
+        
+          <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+          <li><a href="../../../blog/index.html">Blog</a></li>
+        
+          <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+          <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      </ul>
+    </div>
+    <a href="../../../index.html" class="btn btn-ghost text-xl">
+      <img src="../../../images/logos/cobra-mascot.png" 
+           alt="Cobra Mascot" 
+           class="h-8 w-auto" />
+      <span class="ml-2">Cobra</span>
+    </a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+        <li><a href="../../index.html">Documentation</a></li>
+        
+      
+        
+        <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+      
+        
+        <li><a href="../../../blog/index.html">Blog</a></li>
+        
+      
+        
+      
+        
+      
+    </ul>
+  </div>
+  <div class="navbar-end hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+      
+        
+      
+        
+      
+        
+        <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+      
+        
+        <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      
+    </ul>
+    <div class="ml-4">
+      <label class="swap swap-rotate">
+  <input type="checkbox" class="theme-controller" value="night" aria-label="Toggle theme">
+  
+  
+  <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/>
+  </svg>
+  
+  
+  <svg class="swap-on h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z"/>
+  </svg>
+</label>
+    </div>
+  </div>
+</div>
+  </header>
+  <main class="flex-grow pt-16">
+    
+<div class="drawer lg:drawer-open min-h-screen">
+    <input id="doc-drawer" type="checkbox" class="drawer-toggle" />
+    
+    <div class="drawer-content">
+        <label for="doc-drawer" class="btn btn-square btn-ghost lg:hidden fixed top-4 right-4 z-50">
+            <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </label>
+        
+        <div class="container mx-auto p-4 lg:p-8">
+            <article class="prose max-w-none">
+                
+                
+                <h1 id="philosophy-of-cobra">Philosophy of Cobra</h1>
+<p>Cobra&rsquo;s design is guided by three foundational principles that shape every aspect of the library. Understanding these principles will help you build better CLI applications and make decisions that align with Cobra&rsquo;s philosophy.</p>
+<h2 id="cli-as-a-user-interface">CLI as a User Interface</h2>
+<p>The command-line interface is not just a technical necessity—it&rsquo;s a user experience. Cobra treats the CLI as a first-class user interface, applying the same design principles you would use for any other interface.</p>
+<h3 id="user-centered-design">User-Centered Design</h3>
+<p>Just as graphical interfaces prioritize usability, your CLI should be intuitive, discoverable, and helpful. Users should be able to explore your application naturally through help commands, tab completion, and logical command hierarchies.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">var</span> rootCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>  Use:   <span style="color:#a5d6ff">&#34;myapp&#34;</span>,
+</span></span><span style="display:flex;"><span>  Short: <span style="color:#a5d6ff">&#34;A brief description of your application&#34;</span>,
+</span></span><span style="display:flex;"><span>  Long: <span style="color:#a5d6ff">`A longer description that spans multiple lines and provides
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">comprehensive information about what your application does, how to use it,
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">and any important details users should know.`</span>,
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> userCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>  Use:   <span style="color:#a5d6ff">&#34;user&#34;</span>,
+</span></span><span style="display:flex;"><span>  Short: <span style="color:#a5d6ff">&#34;User management commands&#34;</span>,
+</span></span><span style="display:flex;"><span>  Long:  <span style="color:#a5d6ff">`Commands for creating, updating, and managing user accounts.`</span>,
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h3 id="discoverability-and-help">Discoverability and Help</h3>
+<p>Users should never feel lost. Cobra&rsquo;s built-in help system, combined with thoughtful command organization, creates a self-documenting interface.</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>myapp --help</code></pre><pre><code>A longer description that spans multiple lines and provides</code></pre><pre><code>comprehensive information about what your application does</code></pre><pre><code>Usage:</code></pre><pre><code>myapp [command]</code></pre><pre><code>Available Commands:</code></pre><pre><code>completion  Generate completion script</code></pre><pre><code>help        Help about any command</code></pre><pre><code>user        User management commands</code></pre><pre><code>Flags:</code></pre><pre><code>-h, --help     help for myapp</code></pre><pre><code>-v, --version  version for myapp</code></pre></div>
+<h3 id="consistency-and-predictability">Consistency and Predictability</h3>
+<p>Users develop mental models of how your CLI works. Consistent patterns in command naming, flag usage, and output formatting reduce cognitive load and improve the overall experience.</p>
+<aside class="my-6 rounded-xl border border-info/30 bg-info/10 p-4 md:p-5 shadow-sm" role="note" aria-label="Note">
+  <div class="flex items-start gap-4">
+    <div class="mt-1 shrink-0 text-info">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-8 h-8 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="prose max-w-none">
+      Think of your CLI as a conversation between your application and the user. Each command should feel like a natural part of that conversation, not a cryptic incantation.
+    </div>
+  </div>
+</aside>
+<h2 id="convention-over-configuration">Convention Over Configuration</h2>
+<p>Cobra reduces decision fatigue by providing sensible defaults and established patterns. When you follow Cobra&rsquo;s conventions, you get powerful functionality with minimal configuration.</p>
+<h3 id="sensible-defaults">Sensible Defaults</h3>
+<p>Rather than forcing developers to configure every detail, Cobra provides defaults that work well in most scenarios. You can override these when needed, but the defaults let you focus on your application logic.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// Minimal command definition with powerful built-in features</span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> createCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>  Use:   <span style="color:#a5d6ff">&#34;create [name]&#34;</span>,
+</span></span><span style="display:flex;"><span>  Short: <span style="color:#a5d6ff">&#34;Create a new resource&#34;</span>,
+</span></span><span style="display:flex;"><span>  Args:  cobra.<span style="color:#d2a8ff;font-weight:bold">ExactArgs</span>(<span style="color:#a5d6ff">1</span>),
+</span></span><span style="display:flex;"><span>  Run: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>    fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Creating %s\n&#34;</span>, args[<span style="color:#a5d6ff">0</span>])
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p>This simple command automatically gets:</p>
+<ul>
+<li>Help generation</li>
+<li>Argument validation</li>
+<li>Error handling</li>
+<li>Integration with the parent command structure</li>
+</ul>
+<h3 id="established-patterns">Established Patterns</h3>
+<p>Following common CLI patterns makes your application familiar to users. Cobra encourages patterns like:</p>
+<ul>
+<li>Hierarchical command structures (<code>git commit</code> vs <code>git commit --amend</code>)</li>
+<li>Standard flag conventions (<code>--verbose</code>, <code>--help</code>, <code>--version</code>)</li>
+<li>Consistent argument handling</li>
+</ul>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// Following established patterns</span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> commitCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>  Use:   <span style="color:#a5d6ff">&#34;commit&#34;</span>,
+</span></span><span style="display:flex;"><span>  Short: <span style="color:#a5d6ff">&#34;Record changes to the repository&#34;</span>,
+</span></span><span style="display:flex;"><span>  Run: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Implementation</span>
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>  commitCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">BoolP</span>(<span style="color:#a5d6ff">&#34;all&#34;</span>, <span style="color:#a5d6ff">&#34;a&#34;</span>, <span style="color:#79c0ff">false</span>, <span style="color:#a5d6ff">&#34;Stage all changes&#34;</span>)
+</span></span><span style="display:flex;"><span>  commitCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">StringP</span>(<span style="color:#a5d6ff">&#34;message&#34;</span>, <span style="color:#a5d6ff">&#34;m&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;Commit message&#34;</span>)
+</span></span><span style="display:flex;"><span>  rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(commitCmd)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h3 id="configuration-hierarchy">Configuration Hierarchy</h3>
+<p>When configuration is needed, Cobra supports a clear hierarchy: flags override environment variables, which override configuration files, which override defaults.</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>myapp deploy --env production</code></pre><pre data-prefix="$"><code>MYAPP_ENV=production myapp deploy</code></pre><pre data-prefix="$"><code>myapp deploy  # Uses config file or default</code></pre></div>
+<aside class="my-6 rounded-xl border border-info/30 bg-info/10 p-4 md:p-5 shadow-sm" role="note" aria-label="Note">
+  <div class="flex items-start gap-4">
+    <div class="mt-1 shrink-0 text-info">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-8 h-8 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="prose max-w-none">
+      Convention over configuration doesn&rsquo;t mean &ldquo;no configuration.&rdquo; It means providing good defaults and clear, optional ways to override them when needed.
+    </div>
+  </div>
+</aside>
+<h2 id="batteries-included-but-swappable">Batteries Included, But Swappable</h2>
+<p>Cobra comes with everything you need to build a professional CLI, but every component can be customized or replaced when your needs go beyond the defaults.</p>
+<h3 id="rich-built-in-features">Rich Built-in Features</h3>
+<p>Out of the box, Cobra provides:</p>
+<ul>
+<li><strong>Command parsing and routing</strong></li>
+<li><strong>Flag handling with automatic help generation</strong></li>
+<li><strong>Shell completion for bash, zsh, fish, and PowerShell</strong></li>
+<li><strong>Man page generation</strong></li>
+<li><strong>Markdown documentation generation</strong></li>
+</ul>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// Rich functionality with minimal code</span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">Execute</span>() {
+</span></span><span style="display:flex;"><span>  err <span style="color:#ff7b72;font-weight:bold">:=</span> rootCmd.<span style="color:#d2a8ff;font-weight:bold">Execute</span>()
+</span></span><span style="display:flex;"><span>  <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>    os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>  <span style="color:#8b949e;font-style:italic">// Built-in shell completion</span>
+</span></span><span style="display:flex;"><span>  rootCmd.CompletionOptions.DisableDefaultCmd = <span style="color:#79c0ff">false</span>
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h3 id="extensible-architecture">Extensible Architecture</h3>
+<p>When the built-in features don&rsquo;t meet your specific needs, Cobra&rsquo;s architecture allows you to customize or replace components:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// Custom help command</span>
+</span></span><span style="display:flex;"><span>cmd.<span style="color:#d2a8ff;font-weight:bold">SetHelpCommand</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>  Use:   <span style="color:#a5d6ff">&#34;help [command]&#34;</span>,
+</span></span><span style="display:flex;"><span>  Short: <span style="color:#a5d6ff">&#34;Help about any command&#34;</span>,
+</span></span><span style="display:flex;"><span>  Run: <span style="color:#ff7b72">func</span>(c <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Custom help implementation</span>
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>})
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// Custom usage template</span>
+</span></span><span style="display:flex;"><span>cmd.<span style="color:#d2a8ff;font-weight:bold">SetUsageTemplate</span>(<span style="color:#a5d6ff">`Custom Usage:
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">  </span><span style="color:#8b949e;font-weight:bold;font-style:italic">{{</span>.UseLine<span style="color:#8b949e;font-weight:bold;font-style:italic">}}{{</span><span style="color:#ff7b72">if</span><span style="color:#6e7681"> </span>.HasAvailableSubCommands<span style="color:#8b949e;font-weight:bold;font-style:italic">}}</span><span style="color:#a5d6ff">
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">Available Commands:</span><span style="color:#8b949e;font-weight:bold;font-style:italic">{{</span><span style="color:#ff7b72">range</span><span style="color:#6e7681"> </span>.Commands<span style="color:#8b949e;font-weight:bold;font-style:italic">}}{{</span><span style="color:#ff7b72">if</span><span style="color:#6e7681"> </span><span style="color:#ff7b72;font-weight:bold">(</span><span style="color:#ff7b72">or</span><span style="color:#6e7681"> </span>.IsAvailableCommand<span style="color:#6e7681"> </span><span style="color:#ff7b72;font-weight:bold">(</span><span style="color:#ff7b72">eq</span><span style="color:#6e7681"> </span>.Name<span style="color:#6e7681"> </span><span style="color:#a5d6ff">&#34;help&#34;</span><span style="color:#ff7b72;font-weight:bold">))</span><span style="color:#8b949e;font-weight:bold;font-style:italic">}}</span><span style="color:#a5d6ff">
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">  </span><span style="color:#8b949e;font-weight:bold;font-style:italic">{{</span>rpad<span style="color:#6e7681"> </span>.Name<span style="color:#6e7681"> </span>.NamePadding<span style="color:#6e7681"> </span><span style="color:#8b949e;font-weight:bold;font-style:italic">}}</span><span style="color:#a5d6ff"> </span><span style="color:#8b949e;font-weight:bold;font-style:italic">{{</span>.Short<span style="color:#8b949e;font-weight:bold;font-style:italic">}}{{</span><span style="color:#ff7b72">end</span><span style="color:#8b949e;font-weight:bold;font-style:italic">}}{{</span><span style="color:#ff7b72">end</span><span style="color:#8b949e;font-weight:bold;font-style:italic">}}{{</span><span style="color:#ff7b72">end</span><span style="color:#8b949e;font-weight:bold;font-style:italic">}}</span><span style="color:#a5d6ff">
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">`</span>)</span></span></code></pre></div></code></pre></div>
+</div>
+<h3 id="integration-points">Integration Points</h3>
+<p>Cobra provides clear integration points for common needs:</p>
+<ul>
+<li><strong>Custom validators for arguments and flags</strong></li>
+<li><strong>Hooks for pre and post command execution</strong></li>
+<li><strong>Custom completion functions</strong></li>
+<li><strong>Integration with configuration libraries like Viper</strong></li>
+</ul>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">var</span> createCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>  Use:   <span style="color:#a5d6ff">&#34;create [name]&#34;</span>,
+</span></span><span style="display:flex;"><span>  Short: <span style="color:#a5d6ff">&#34;Create a new resource&#34;</span>,
+</span></span><span style="display:flex;"><span>  Args: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Custom validation logic</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> len(args) <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#a5d6ff">1</span> {
+</span></span><span style="display:flex;"><span>      <span style="color:#ff7b72">return</span> fmt.<span style="color:#d2a8ff;font-weight:bold">Errorf</span>(<span style="color:#a5d6ff">&#34;requires exactly one argument&#34;</span>)
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> !<span style="color:#d2a8ff;font-weight:bold">isValidName</span>(args[<span style="color:#a5d6ff">0</span>]) {
+</span></span><span style="display:flex;"><span>      <span style="color:#ff7b72">return</span> fmt.<span style="color:#d2a8ff;font-weight:bold">Errorf</span>(<span style="color:#a5d6ff">&#34;invalid name format&#34;</span>)
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>  PreRun: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Pre-execution setup</span>
+</span></span><span style="display:flex;"><span>    log.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Starting creation of %s&#34;</span>, args[<span style="color:#a5d6ff">0</span>])
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>  Run: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Main execution</span>
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>  PostRun: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Post-execution cleanup</span>
+</span></span><span style="display:flex;"><span>    log.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Completed creation of %s&#34;</span>, args[<span style="color:#a5d6ff">0</span>])
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<aside class="my-6 rounded-xl border border-info/30 bg-info/10 p-4 md:p-5 shadow-sm" role="note" aria-label="Note">
+  <div class="flex items-start gap-4">
+    <div class="mt-1 shrink-0 text-info">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-8 h-8 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="prose max-w-none">
+      The &ldquo;batteries included&rdquo; philosophy means you can build a complete, professional CLI application using only Cobra&rsquo;s built-in features. The &ldquo;swappable&rdquo; aspect means you&rsquo;re never locked into those defaults when your requirements evolve.
+    </div>
+  </div>
+</aside>
+<h2 id="putting-it-all-together">Putting It All Together</h2>
+<p>These three principles work together to create a development experience that is both productive and flexible:</p>
+<ol>
+<li><strong>CLI as UI</strong> ensures your applications are user-friendly and discoverable</li>
+<li><strong>Convention Over Configuration</strong> lets you build powerful CLIs with minimal boilerplate</li>
+<li><strong>Batteries Included, But Swappable</strong> provides immediate productivity with long-term flexibility</li>
+</ol>
+<p>When you embrace these principles in your Cobra applications, you&rsquo;ll find yourself building CLIs that users love to use and you enjoy maintaining.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// A command that embodies all three principles</span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> deployCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>  Use:   <span style="color:#a5d6ff">&#34;deploy [environment]&#34;</span>,
+</span></span><span style="display:flex;"><span>  Short: <span style="color:#a5d6ff">&#34;Deploy your application to the specified environment&#34;</span>,
+</span></span><span style="display:flex;"><span>  Long: <span style="color:#a5d6ff">`Deploy your application to one of the configured environments.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">Supports staging, production, and custom environments.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">This command will build your application, run tests, and deploy
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">to the target environment with zero-downtime deployment strategies.`</span>,
+</span></span><span style="display:flex;"><span>  Args:              cobra.<span style="color:#d2a8ff;font-weight:bold">ExactArgs</span>(<span style="color:#a5d6ff">1</span>),
+</span></span><span style="display:flex;"><span>  ValidArgs:         []<span style="color:#ff7b72">string</span>{<span style="color:#a5d6ff">&#34;staging&#34;</span>, <span style="color:#a5d6ff">&#34;production&#34;</span>},
+</span></span><span style="display:flex;"><span>  ValidArgsFunction: deploymentTargetCompletion,
+</span></span><span style="display:flex;"><span>  PreRun:            validateEnvironment,
+</span></span><span style="display:flex;"><span>  Run:               executeDeployment,
+</span></span><span style="display:flex;"><span>  PostRun:           notifyDeploymentComplete,
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>  <span style="color:#8b949e;font-style:italic">// Convention: common flags with sensible defaults</span>
+</span></span><span style="display:flex;"><span>  deployCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">Bool</span>(<span style="color:#a5d6ff">&#34;dry-run&#34;</span>, <span style="color:#79c0ff">false</span>, <span style="color:#a5d6ff">&#34;Show what would be deployed without executing&#34;</span>)
+</span></span><span style="display:flex;"><span>  deployCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;config&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;Path to deployment config (default: ./deploy.yaml)&#34;</span>)
+</span></span><span style="display:flex;"><span>  deployCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">Duration</span>(<span style="color:#a5d6ff">&#34;timeout&#34;</span>, <span style="color:#a5d6ff">10</span><span style="color:#ff7b72;font-weight:bold">*</span>time.Minute, <span style="color:#a5d6ff">&#34;Deployment timeout&#34;</span>)
+</span></span><span style="display:flex;"><span>  
+</span></span><span style="display:flex;"><span>  rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(deployCmd)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p>This command demonstrates all three principles working in harmony: it&rsquo;s designed as a user interface with clear help and validation, follows conventions for flags and structure, and provides powerful functionality out of the box while remaining extensible.</p>
+
+            </article>
+        </div>
+    </div> 
+
+    <div class="drawer-side">
+        <label for="doc-drawer" class="drawer-overlay"></label> 
+        <aside class="bg-base-200 w-72 min-w-[18rem] max-w-[18rem] flex-none min-h-full p-4 overflow-x-hidden overflow-y-auto">
+            <h2 class="text-xl font-bold mb-4 p-2">Documentation</h2>
+
+<ul class="menu w-full overflow-x-hidden">
+    
+    
+
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Tutorials</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/getting-started/index.html">Getting Started with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/first-cli/index.html">My First CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/12-factor-app/index.html">Building a 12-Factor App with Viper Integration</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/customizing-cli/index.html">Customizing Your CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">How-To Guides</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/shell-completion/index.html">Shell Completion</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-commands/index.html">Working with Commands</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/clis-for-llms/index.html">Generate LLM‑Ready CLI Docs with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-flags/index.html">Working with Flags</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/context-and-tracing/index.html">Context &amp; Tracing Support</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details open>
+                <summary class="w-full break-words whitespace-normal">Explanations</summary>
+                <ul>
+                    
+                        <li class="active">
+                            <a class="w-full whitespace-normal break-words" href="index.html">Philosophy of Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../enterprise-guide/index.html">Enterprise Guide to Cobra</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Learning Resources</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/creators-corner/index.html">The Creator&#39;s Corner</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/learning-journey/index.html">The Cobra &amp; Viper Journey</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/books-and-references/index.html">Books &amp; References</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/community-knowledge/index.html">Community Knowledge Base</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Examples</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/01-text-formatter/index.html">Text Formatter CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/02-task-manager/index.html">Task Manager CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/03-api-inspector/index.html">API Inspector CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+</ul>
+        </aside>
+    </div>
+</div>
+
+  </main>
+  <footer class="footer p-10 bg-base-200 text-base-content items-start grid grid-cols-1 md:grid-cols-3 gap-8">
+    <nav>
+  <h6 class="footer-title">Docs</h6> 
+  <a href="../../tutorials/getting-started/index.html" class="link link-hover">Getting Started</a>
+  <a href="../../how-to-guides/index.html" class="link link-hover">How-To Guides</a>
+  <a href="https://pkg.go.dev/github.com/spf13/cobra" class="link link-hover" target="_blank">Reference</a>
+  <a href="../index.html" class="link link-hover">Explanations</a>
+</nav> 
+<nav>
+  <h6 class="footer-title">Community</h6> 
+  <a href="https://github.com/spf13/cobra" class="link link-hover" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/spf13/cobra/discussions" class="link link-hover" target="_blank" rel="noopener">Discussions</a>
+  <a href="https://github.com/spf13/cobra/issues" class="link link-hover" target="_blank" rel="noopener">Issue Tracker</a>
+</nav> 
+<aside>
+  <p>Copyright © 2025 The Cobra Authors.</p>
+  <p>Released under the <a href="https://www.apache.org/licenses/LICENSE-2.0" class="link link-hover" target="_blank" rel="noopener">Apache 2.0 License</a>.</p>
+  <p>Enterprise-ready • Production-tested</p>
+</aside>
+
+  </footer>
+</body>
+</html>

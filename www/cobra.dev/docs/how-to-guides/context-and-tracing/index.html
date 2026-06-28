@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en-us" data-theme="winter">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Context &amp; Tracing Support | Cobra: A Commander for Modern CLI Apps</title>
+
+
+
+
+
+  
+    
+      <link rel="stylesheet" href="../../../css/main.a036e6954f0228dce8c3380d73f8019b39ec8d9a181d731d8da966f04fb0ff3c.css" integrity="sha256-oDbmlU8CKNzowzgNc/gBmznsjZoYHXMdjalm8E&#43;w/zw=" crossorigin="anonymous">
+    
+  
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  const themeController = document.querySelector('.theme-controller');
+  const htmlElement = document.documentElement;
+  
+  if (themeController) {
+    
+    const savedTheme = localStorage.getItem('theme') || 'winter';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    
+    
+    themeController.checked = savedTheme === 'night';
+    
+    
+    themeController.addEventListener('change', function() {
+      const newTheme = this.checked ? 'night' : 'winter';
+      htmlElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    });
+  }
+});
+</script>
+    
+<meta name="description" content="Implement OpenTelemetry observability in your Cobra CLI applications">
+
+<meta property="og:title" content="Context &amp; Tracing Support">
+<meta property="og:description" content="Implement OpenTelemetry observability in your Cobra CLI applications">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cobra.dev/docs/how-to-guides/context-and-tracing/">
+
+</head>
+<body class="min-h-screen flex flex-col">
+  <header>
+    <div class="navbar fixed top-0 left-0 right-0 z-50 w-full bg-base-100 border-b border-base-300">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+      </div>
+      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z- p-2 shadow bg-base-100 rounded-box w-52">
+        
+          <li><a href="../../index.html">Documentation</a></li>
+        
+          <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+          <li><a href="../../../blog/index.html">Blog</a></li>
+        
+          <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+          <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      </ul>
+    </div>
+    <a href="../../../index.html" class="btn btn-ghost text-xl">
+      <img src="../../../images/logos/cobra-mascot.png" 
+           alt="Cobra Mascot" 
+           class="h-8 w-auto" />
+      <span class="ml-2">Cobra</span>
+    </a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+        <li><a href="../../index.html">Documentation</a></li>
+        
+      
+        
+        <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+      
+        
+        <li><a href="../../../blog/index.html">Blog</a></li>
+        
+      
+        
+      
+        
+      
+    </ul>
+  </div>
+  <div class="navbar-end hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+      
+        
+      
+        
+      
+        
+        <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+      
+        
+        <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      
+    </ul>
+    <div class="ml-4">
+      <label class="swap swap-rotate">
+  <input type="checkbox" class="theme-controller" value="night" aria-label="Toggle theme">
+  
+  
+  <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/>
+  </svg>
+  
+  
+  <svg class="swap-on h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z"/>
+  </svg>
+</label>
+    </div>
+  </div>
+</div>
+  </header>
+  <main class="flex-grow pt-16">
+    
+<div class="drawer lg:drawer-open min-h-screen">
+    <input id="doc-drawer" type="checkbox" class="drawer-toggle" />
+    
+    <div class="drawer-content">
+        <label for="doc-drawer" class="btn btn-square btn-ghost lg:hidden fixed top-4 right-4 z-50">
+            <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </label>
+        
+        <div class="container mx-auto p-4 lg:p-8">
+            <article class="prose max-w-none">
+                
+                
+                <h1 id="context--tracing-support">Context &amp; Tracing Support</h1>
+<p>Transform your Cobra CLI applications from opaque tools into observable systems with comprehensive context propagation and distributed tracing. This guide provides practical, step-by-step instructions for implementing OpenTelemetry-based observability that makes your applications &ldquo;Observable from Day One.&rdquo;</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>Before implementing observability in your Cobra CLI applications, ensure you have:</p>
+<ul>
+<li><strong>Go 1.21+</strong> - Required for OpenTelemetry SDK compatibility</li>
+<li><strong>Basic Cobra knowledge</strong> - Understanding of command structure and execution</li>
+<li><strong>Observability concepts</strong> - Familiarity with traces, spans, and context propagation</li>
+<li><strong>Backend system</strong> - Access to Jaeger, OTEL Collector, or cloud tracing service</li>
+</ul>
+<h2 id="quick-start-basic-context-usage">Quick Start: Basic Context Usage</h2>
+<p>Every Cobra command provides access to a context through <code>cmd.Context()</code>. This context carries cancellation signals, deadlines, and trace information throughout your application.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> main
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;context&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;time&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;github.com/spf13/cobra&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> rootCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>    Use: <span style="color:#a5d6ff">&#34;myapp&#34;</span>,
+</span></span><span style="display:flex;"><span>    RunE: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>        ctx <span style="color:#ff7b72;font-weight:bold">:=</span> cmd.<span style="color:#d2a8ff;font-weight:bold">Context</span>()
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#8b949e;font-style:italic">// Context carries cancellation and tracing information</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> <span style="color:#d2a8ff;font-weight:bold">processWithContext</span>(ctx, args)
+</span></span><span style="display:flex;"><span>    },
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">processWithContext</span>(ctx context.Context, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Check for cancellation</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">select</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">case</span> <span style="color:#ff7b72;font-weight:bold">&lt;-</span>ctx.<span style="color:#d2a8ff;font-weight:bold">Done</span>():
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> ctx.<span style="color:#d2a8ff;font-weight:bold">Err</span>()
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">default</span>:
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Pass context to downstream operations</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> <span style="color:#d2a8ff;font-weight:bold">fetchDataWithTimeout</span>(ctx, args)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">fetchDataWithTimeout</span>(ctx context.Context, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Create a timeout context from the parent</span>
+</span></span><span style="display:flex;"><span>    ctx, cancel <span style="color:#ff7b72;font-weight:bold">:=</span> context.<span style="color:#d2a8ff;font-weight:bold">WithTimeout</span>(ctx, <span style="color:#a5d6ff">5</span><span style="color:#ff7b72;font-weight:bold">*</span>time.Second)
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">defer</span> <span style="color:#d2a8ff;font-weight:bold">cancel</span>()
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Simulate work that respects context cancellation</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">select</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">case</span> <span style="color:#ff7b72;font-weight:bold">&lt;-</span>time.<span style="color:#d2a8ff;font-weight:bold">After</span>(<span style="color:#a5d6ff">3</span> <span style="color:#ff7b72;font-weight:bold">*</span> time.Second):
+</span></span><span style="display:flex;"><span>        fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(<span style="color:#a5d6ff">&#34;Work completed successfully&#34;</span>)
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">case</span> <span style="color:#ff7b72;font-weight:bold">&lt;-</span>ctx.<span style="color:#d2a8ff;font-weight:bold">Done</span>():
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> fmt.<span style="color:#d2a8ff;font-weight:bold">Errorf</span>(<span style="color:#a5d6ff">&#34;operation cancelled: %w&#34;</span>, ctx.<span style="color:#d2a8ff;font-weight:bold">Err</span>())
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h2 id="opentelemetry-setup">OpenTelemetry Setup</h2>
+<h3 id="sdk-initialization">SDK Initialization</h3>
+<p>Initialize the OpenTelemetry SDK in your main function before creating your Cobra commands:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> main
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;context&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;log&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;os&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/exporters/otlp/otlptrace&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/propagation&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/sdk/resource&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/sdk/trace&#34;</span>
+</span></span><span style="display:flex;"><span>    semconv <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/semconv/v1.21.0&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">initTracing</span>(ctx context.Context, serviceName <span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">func</span>() {
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Create OTLP exporter</span>
+</span></span><span style="display:flex;"><span>    exporter, err <span style="color:#ff7b72;font-weight:bold">:=</span> otlptracehttp.<span style="color:#d2a8ff;font-weight:bold">New</span>(ctx,
+</span></span><span style="display:flex;"><span>        otlptracehttp.<span style="color:#d2a8ff;font-weight:bold">WithEndpoint</span>(<span style="color:#a5d6ff">&#34;http://localhost:4318&#34;</span>),
+</span></span><span style="display:flex;"><span>        otlptracehttp.<span style="color:#d2a8ff;font-weight:bold">WithInsecure</span>(),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>        log.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Failed to create exporter: %v&#34;</span>, err)
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> <span style="color:#ff7b72">func</span>() {}
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Create resource with service information</span>
+</span></span><span style="display:flex;"><span>    res, err <span style="color:#ff7b72;font-weight:bold">:=</span> resource.<span style="color:#d2a8ff;font-weight:bold">New</span>(ctx,
+</span></span><span style="display:flex;"><span>        resource.<span style="color:#d2a8ff;font-weight:bold">WithAttributes</span>(
+</span></span><span style="display:flex;"><span>            semconv.<span style="color:#d2a8ff;font-weight:bold">ServiceName</span>(serviceName),
+</span></span><span style="display:flex;"><span>            semconv.<span style="color:#d2a8ff;font-weight:bold">ServiceVersion</span>(<span style="color:#a5d6ff">&#34;v1.0.0&#34;</span>),
+</span></span><span style="display:flex;"><span>            semconv.<span style="color:#d2a8ff;font-weight:bold">DeploymentEnvironment</span>(<span style="color:#a5d6ff">&#34;development&#34;</span>),
+</span></span><span style="display:flex;"><span>        ),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>        log.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Failed to create resource: %v&#34;</span>, err)
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> <span style="color:#ff7b72">func</span>() {}
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Create trace provider</span>
+</span></span><span style="display:flex;"><span>    tp <span style="color:#ff7b72;font-weight:bold">:=</span> trace.<span style="color:#d2a8ff;font-weight:bold">NewTracerProvider</span>(
+</span></span><span style="display:flex;"><span>        trace.<span style="color:#d2a8ff;font-weight:bold">WithBatcher</span>(exporter),
+</span></span><span style="display:flex;"><span>        trace.<span style="color:#d2a8ff;font-weight:bold">WithResource</span>(res),
+</span></span><span style="display:flex;"><span>        trace.<span style="color:#d2a8ff;font-weight:bold">WithSampler</span>(trace.<span style="color:#d2a8ff;font-weight:bold">AlwaysSample</span>()),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Set global trace provider and propagator</span>
+</span></span><span style="display:flex;"><span>    otel.<span style="color:#d2a8ff;font-weight:bold">SetTracerProvider</span>(tp)
+</span></span><span style="display:flex;"><span>    otel.<span style="color:#d2a8ff;font-weight:bold">SetTextMapPropagator</span>(propagation.TraceContext{})
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> <span style="color:#ff7b72">func</span>() {
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> tp.<span style="color:#d2a8ff;font-weight:bold">Shutdown</span>(ctx); err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>            log.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error shutting down tracer provider: %v&#34;</span>, err)
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">main</span>() {
+</span></span><span style="display:flex;"><span>    ctx <span style="color:#ff7b72;font-weight:bold">:=</span> context.<span style="color:#d2a8ff;font-weight:bold">Background</span>()
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Initialize tracing</span>
+</span></span><span style="display:flex;"><span>    shutdown <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#d2a8ff;font-weight:bold">initTracing</span>(ctx, <span style="color:#a5d6ff">&#34;myapp&#34;</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">defer</span> <span style="color:#d2a8ff;font-weight:bold">shutdown</span>()
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Execute root command with tracing enabled</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> rootCmd.<span style="color:#d2a8ff;font-weight:bold">ExecuteContext</span>(ctx); err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>        os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h3 id="environment-configuration">Environment Configuration</h3>
+<p>Make your tracing setup configurable through environment variables:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> main
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;context&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;os&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;strconv&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/sdk/trace&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">type</span> TracingConfig <span style="color:#ff7b72">struct</span> {
+</span></span><span style="display:flex;"><span>    Endpoint    <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>    ServiceName <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>    Environment <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>    SampleRate  <span style="color:#ff7b72">float64</span>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">getTracingConfig</span>() TracingConfig {
+</span></span><span style="display:flex;"><span>    sampleRate, _ <span style="color:#ff7b72;font-weight:bold">:=</span> strconv.<span style="color:#d2a8ff;font-weight:bold">ParseFloat</span>(os.<span style="color:#d2a8ff;font-weight:bold">Getenv</span>(<span style="color:#a5d6ff">&#34;OTEL_SAMPLE_RATE&#34;</span>), <span style="color:#a5d6ff">64</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> sampleRate <span style="color:#ff7b72;font-weight:bold">==</span> <span style="color:#a5d6ff">0</span> {
+</span></span><span style="display:flex;"><span>        sampleRate = <span style="color:#a5d6ff">1.0</span> <span style="color:#8b949e;font-style:italic">// Default to always sample</span>
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> TracingConfig{
+</span></span><span style="display:flex;"><span>        Endpoint:    <span style="color:#d2a8ff;font-weight:bold">getEnvDefault</span>(<span style="color:#a5d6ff">&#34;OTEL_EXPORTER_OTLP_ENDPOINT&#34;</span>, <span style="color:#a5d6ff">&#34;http://localhost:4318&#34;</span>),
+</span></span><span style="display:flex;"><span>        ServiceName: <span style="color:#d2a8ff;font-weight:bold">getEnvDefault</span>(<span style="color:#a5d6ff">&#34;OTEL_SERVICE_NAME&#34;</span>, <span style="color:#a5d6ff">&#34;cobra-app&#34;</span>),
+</span></span><span style="display:flex;"><span>        Environment: <span style="color:#d2a8ff;font-weight:bold">getEnvDefault</span>(<span style="color:#a5d6ff">&#34;OTEL_DEPLOYMENT_ENVIRONMENT&#34;</span>, <span style="color:#a5d6ff">&#34;development&#34;</span>),
+</span></span><span style="display:flex;"><span>        SampleRate:  sampleRate,
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">getEnvDefault</span>(key, defaultValue <span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">string</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> value <span style="color:#ff7b72;font-weight:bold">:=</span> os.<span style="color:#d2a8ff;font-weight:bold">Getenv</span>(key); value <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#a5d6ff">&#34;&#34;</span> {
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> value
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> defaultValue
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">createExporter</span>(ctx context.Context, config TracingConfig) (trace.SpanExporter, <span style="color:#ff7b72">error</span>) {
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> otlptracehttp.<span style="color:#d2a8ff;font-weight:bold">New</span>(ctx,
+</span></span><span style="display:flex;"><span>        otlptracehttp.<span style="color:#d2a8ff;font-weight:bold">WithEndpoint</span>(config.Endpoint),
+</span></span><span style="display:flex;"><span>        otlptracehttp.<span style="color:#d2a8ff;font-weight:bold">WithInsecure</span>(),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h2 id="instrumentation-patterns">Instrumentation Patterns</h2>
+<h3 id="command-level-tracing">Command-Level Tracing</h3>
+<p>Instrument individual commands to create spans for each operation:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> main
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;context&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;github.com/spf13/cobra&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/attribute&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/codes&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/trace&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> tracer = otel.<span style="color:#d2a8ff;font-weight:bold">Tracer</span>(<span style="color:#a5d6ff">&#34;myapp&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> deployCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>    Use:   <span style="color:#a5d6ff">&#34;deploy [environment]&#34;</span>,
+</span></span><span style="display:flex;"><span>    Short: <span style="color:#a5d6ff">&#34;Deploy application to specified environment&#34;</span>,
+</span></span><span style="display:flex;"><span>    Args:  cobra.<span style="color:#d2a8ff;font-weight:bold">ExactArgs</span>(<span style="color:#a5d6ff">1</span>),
+</span></span><span style="display:flex;"><span>    RunE: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>        ctx <span style="color:#ff7b72;font-weight:bold">:=</span> cmd.<span style="color:#d2a8ff;font-weight:bold">Context</span>()
+</span></span><span style="display:flex;"><span>        environment <span style="color:#ff7b72;font-weight:bold">:=</span> args[<span style="color:#a5d6ff">0</span>]
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#8b949e;font-style:italic">// Create a span for this command</span>
+</span></span><span style="display:flex;"><span>        ctx, span <span style="color:#ff7b72;font-weight:bold">:=</span> tracer.<span style="color:#d2a8ff;font-weight:bold">Start</span>(ctx, <span style="color:#a5d6ff">&#34;deploy_command&#34;</span>,
+</span></span><span style="display:flex;"><span>            trace.<span style="color:#d2a8ff;font-weight:bold">WithAttributes</span>(
+</span></span><span style="display:flex;"><span>                attribute.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;environment&#34;</span>, environment),
+</span></span><span style="display:flex;"><span>                attribute.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;command&#34;</span>, <span style="color:#a5d6ff">&#34;deploy&#34;</span>),
+</span></span><span style="display:flex;"><span>            ),
+</span></span><span style="display:flex;"><span>        )
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">defer</span> span.<span style="color:#d2a8ff;font-weight:bold">End</span>()
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#d2a8ff;font-weight:bold">deployToEnvironment</span>(ctx, environment); err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>            span.<span style="color:#d2a8ff;font-weight:bold">RecordError</span>(err)
+</span></span><span style="display:flex;"><span>            span.<span style="color:#d2a8ff;font-weight:bold">SetStatus</span>(codes.Error, err.<span style="color:#d2a8ff;font-weight:bold">Error</span>())
+</span></span><span style="display:flex;"><span>            <span style="color:#ff7b72">return</span> err
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        span.<span style="color:#d2a8ff;font-weight:bold">SetStatus</span>(codes.Ok, <span style="color:#a5d6ff">&#34;Deployment successful&#34;</span>)
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>    },
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">deployToEnvironment</span>(ctx context.Context, env <span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Create child span for the deployment process</span>
+</span></span><span style="display:flex;"><span>    ctx, span <span style="color:#ff7b72;font-weight:bold">:=</span> tracer.<span style="color:#d2a8ff;font-weight:bold">Start</span>(ctx, <span style="color:#a5d6ff">&#34;deployment_process&#34;</span>,
+</span></span><span style="display:flex;"><span>        trace.<span style="color:#d2a8ff;font-weight:bold">WithAttributes</span>(
+</span></span><span style="display:flex;"><span>            attribute.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;target_environment&#34;</span>, env),
+</span></span><span style="display:flex;"><span>        ),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">defer</span> span.<span style="color:#d2a8ff;font-weight:bold">End</span>()
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Add deployment steps as events</span>
+</span></span><span style="display:flex;"><span>    span.<span style="color:#d2a8ff;font-weight:bold">AddEvent</span>(<span style="color:#a5d6ff">&#34;Starting pre-deployment checks&#34;</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#d2a8ff;font-weight:bold">runPreDeploymentChecks</span>(ctx); err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>        span.<span style="color:#d2a8ff;font-weight:bold">RecordError</span>(err)
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> fmt.<span style="color:#d2a8ff;font-weight:bold">Errorf</span>(<span style="color:#a5d6ff">&#34;pre-deployment checks failed: %w&#34;</span>, err)
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    span.<span style="color:#d2a8ff;font-weight:bold">AddEvent</span>(<span style="color:#a5d6ff">&#34;Deploying application&#34;</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#d2a8ff;font-weight:bold">performDeployment</span>(ctx, env); err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>        span.<span style="color:#d2a8ff;font-weight:bold">RecordError</span>(err)
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> fmt.<span style="color:#d2a8ff;font-weight:bold">Errorf</span>(<span style="color:#a5d6ff">&#34;deployment failed: %w&#34;</span>, err)
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    span.<span style="color:#d2a8ff;font-weight:bold">AddEvent</span>(<span style="color:#a5d6ff">&#34;Running post-deployment verification&#34;</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> <span style="color:#d2a8ff;font-weight:bold">verifyDeployment</span>(ctx, env)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h3 id="error-handling-and-span-status">Error Handling and Span Status</h3>
+<p>Properly handle errors and set span statuses to provide meaningful observability:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> main
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;context&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;errors&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/attribute&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/codes&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/trace&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">processFileWithTracing</span>(ctx context.Context, filename <span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>    ctx, span <span style="color:#ff7b72;font-weight:bold">:=</span> tracer.<span style="color:#d2a8ff;font-weight:bold">Start</span>(ctx, <span style="color:#a5d6ff">&#34;process_file&#34;</span>,
+</span></span><span style="display:flex;"><span>        trace.<span style="color:#d2a8ff;font-weight:bold">WithAttributes</span>(
+</span></span><span style="display:flex;"><span>            attribute.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;file.name&#34;</span>, filename),
+</span></span><span style="display:flex;"><span>        ),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">defer</span> span.<span style="color:#d2a8ff;font-weight:bold">End</span>()
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Add file size as an attribute if available</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> size, err <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#d2a8ff;font-weight:bold">getFileSize</span>(filename); err <span style="color:#ff7b72;font-weight:bold">==</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>        span.<span style="color:#d2a8ff;font-weight:bold">SetAttributes</span>(attribute.<span style="color:#d2a8ff;font-weight:bold">Int64</span>(<span style="color:#a5d6ff">&#34;file.size&#34;</span>, size))
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Process the file</span>
+</span></span><span style="display:flex;"><span>    content, err <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#d2a8ff;font-weight:bold">readFile</span>(ctx, filename)
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>        span.<span style="color:#d2a8ff;font-weight:bold">RecordError</span>(err)
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#8b949e;font-style:italic">// Set specific error codes based on error type</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">if</span> errors.<span style="color:#d2a8ff;font-weight:bold">Is</span>(err, ErrFileNotFound) {
+</span></span><span style="display:flex;"><span>            span.<span style="color:#d2a8ff;font-weight:bold">SetStatus</span>(codes.Error, <span style="color:#a5d6ff">&#34;File not found&#34;</span>)
+</span></span><span style="display:flex;"><span>            span.<span style="color:#d2a8ff;font-weight:bold">SetAttributes</span>(attribute.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;error.type&#34;</span>, <span style="color:#a5d6ff">&#34;file_not_found&#34;</span>))
+</span></span><span style="display:flex;"><span>        } <span style="color:#ff7b72">else</span> <span style="color:#ff7b72">if</span> errors.<span style="color:#d2a8ff;font-weight:bold">Is</span>(err, ErrPermissionDenied) {
+</span></span><span style="display:flex;"><span>            span.<span style="color:#d2a8ff;font-weight:bold">SetStatus</span>(codes.Error, <span style="color:#a5d6ff">&#34;Permission denied&#34;</span>)
+</span></span><span style="display:flex;"><span>            span.<span style="color:#d2a8ff;font-weight:bold">SetAttributes</span>(attribute.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;error.type&#34;</span>, <span style="color:#a5d6ff">&#34;permission_denied&#34;</span>))
+</span></span><span style="display:flex;"><span>        } <span style="color:#ff7b72">else</span> {
+</span></span><span style="display:flex;"><span>            span.<span style="color:#d2a8ff;font-weight:bold">SetStatus</span>(codes.Error, <span style="color:#a5d6ff">&#34;Failed to read file&#34;</span>)
+</span></span><span style="display:flex;"><span>            span.<span style="color:#d2a8ff;font-weight:bold">SetAttributes</span>(attribute.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;error.type&#34;</span>, <span style="color:#a5d6ff">&#34;read_error&#34;</span>))
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> fmt.<span style="color:#d2a8ff;font-weight:bold">Errorf</span>(<span style="color:#a5d6ff">&#34;failed to process file %s: %w&#34;</span>, filename, err)
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Add successful processing metrics</span>
+</span></span><span style="display:flex;"><span>    span.<span style="color:#d2a8ff;font-weight:bold">SetAttributes</span>(
+</span></span><span style="display:flex;"><span>        attribute.<span style="color:#d2a8ff;font-weight:bold">Int</span>(<span style="color:#a5d6ff">&#34;content.lines&#34;</span>, <span style="color:#d2a8ff;font-weight:bold">countLines</span>(content)),
+</span></span><span style="display:flex;"><span>        attribute.<span style="color:#d2a8ff;font-weight:bold">Bool</span>(<span style="color:#a5d6ff">&#34;processing.successful&#34;</span>, <span style="color:#79c0ff">true</span>),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    span.<span style="color:#d2a8ff;font-weight:bold">SetStatus</span>(codes.Ok, <span style="color:#a5d6ff">&#34;File processed successfully&#34;</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> (
+</span></span><span style="display:flex;"><span>    ErrFileNotFound      = errors.<span style="color:#d2a8ff;font-weight:bold">New</span>(<span style="color:#a5d6ff">&#34;file not found&#34;</span>)
+</span></span><span style="display:flex;"><span>    ErrPermissionDenied  = errors.<span style="color:#d2a8ff;font-weight:bold">New</span>(<span style="color:#a5d6ff">&#34;permission denied&#34;</span>)
+</span></span><span style="display:flex;"><span>)</span></span></code></pre></div></code></pre></div>
+</div>
+<h2 id="backend-integration">Backend Integration</h2>
+<h3 id="jaeger-integration">Jaeger Integration</h3>
+<p>Configure your application to send traces to Jaeger:</p>
+<div class="mockup-code my-4 not-prose"><pre><code># Start Jaeger using Docker</code></pre><pre data-prefix="$"><code>docker run -d --name jaeger \</code></pre><pre><code>-p 16686:16686 \</code></pre><pre><code>-p 14250:14250 \</code></pre><pre><code>-p 14268:14268 \</code></pre><pre><code>-p 14269:14269 \</code></pre><pre><code>-p 4317:4317 \</code></pre><pre><code>-p 4318:4318 \</code></pre><pre><code>jaegertracing/all-in-one:latest</code></pre><pre><code># Set environment variables</code></pre><pre data-prefix="$"><code>export OTEL_EXPORTER_OTLP_ENDPOINT=&#34;http://localhost:4318&#34;</code></pre><pre data-prefix="$"><code>export OTEL_SERVICE_NAME=&#34;my-cobra-app&#34;</code></pre><pre><code># Run your application</code></pre><pre data-prefix="$"><code>./myapp deploy production</code></pre></div>
+<h3 id="otel-collector-configuration">OTEL Collector Configuration</h3>
+<p>Use the OpenTelemetry Collector for more advanced routing and processing:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">yaml</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic"># otel-collector-config.yaml</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681"></span><span style="color:#7ee787">receivers</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">  </span><span style="color:#7ee787">otlp</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">    </span><span style="color:#7ee787">protocols</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">      </span><span style="color:#7ee787">grpc</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">        </span><span style="color:#7ee787">endpoint</span>:<span style="color:#6e7681"> </span><span style="color:#a5d6ff">0.0.0.0</span>:<span style="color:#a5d6ff">4317</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">      </span><span style="color:#7ee787">http</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">        </span><span style="color:#7ee787">endpoint</span>:<span style="color:#6e7681"> </span><span style="color:#a5d6ff">0.0.0.0</span>:<span style="color:#a5d6ff">4318</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681"></span><span style="color:#7ee787">processors</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">  </span><span style="color:#7ee787">batch</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">    </span><span style="color:#7ee787">timeout</span>:<span style="color:#6e7681"> </span><span style="color:#a5d6ff">1s</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">    </span><span style="color:#7ee787">send_batch_size</span>:<span style="color:#6e7681"> </span><span style="color:#a5d6ff">1024</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">  
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">  </span><span style="color:#7ee787">attributes</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">    </span><span style="color:#7ee787">actions</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">      </span>- <span style="color:#7ee787">key</span>:<span style="color:#6e7681"> </span><span style="color:#a5d6ff">environment</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">        </span><span style="color:#7ee787">value</span>:<span style="color:#6e7681"> </span><span style="color:#a5d6ff">production</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">        </span><span style="color:#7ee787">action</span>:<span style="color:#6e7681"> </span><span style="color:#a5d6ff">insert</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681"></span><span style="color:#7ee787">exporters</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">  </span><span style="color:#7ee787">jaeger</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">    </span><span style="color:#7ee787">endpoint</span>:<span style="color:#6e7681"> </span><span style="color:#a5d6ff">jaeger:14250</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">    </span><span style="color:#7ee787">tls</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">      </span><span style="color:#7ee787">insecure</span>:<span style="color:#6e7681"> </span><span style="color:#79c0ff">true</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">  
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">  </span><span style="color:#7ee787">logging</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">    </span><span style="color:#7ee787">loglevel</span>:<span style="color:#6e7681"> </span><span style="color:#a5d6ff">debug</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681"></span><span style="color:#7ee787">service</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">  </span><span style="color:#7ee787">pipelines</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">    </span><span style="color:#7ee787">traces</span>:<span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">      </span><span style="color:#7ee787">receivers</span>:<span style="color:#6e7681"> </span>[<span style="color:#a5d6ff">otlp]</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">      </span><span style="color:#7ee787">processors</span>:<span style="color:#6e7681"> </span>[<span style="color:#a5d6ff">batch, attributes]</span><span style="color:#6e7681">
+</span></span></span><span style="display:flex;"><span><span style="color:#6e7681">      </span><span style="color:#7ee787">exporters</span>:<span style="color:#6e7681"> </span>[<span style="color:#a5d6ff">jaeger, logging]</span></span></span></code></pre></div></code></pre></div>
+</div>
+<div class="mockup-code my-4 not-prose"><pre><code># Run the collector</code></pre><pre data-prefix="$"><code>docker run -p 4317:4317 -p 4318:4318 \</code></pre><pre><code>-v $(pwd)/otel-collector-config.yaml:/etc/otel-collector-config.yaml \</code></pre><pre><code>otel/opentelemetry-collector-contrib:latest \</code></pre><pre><code>--config=/etc/otel-collector-config.yaml</code></pre></div>
+<h3 id="cloud-provider-integration">Cloud Provider Integration</h3>
+<h4 id="aws-x-ray">AWS X-Ray</h4>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/contrib/propagators/aws/xray&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">initAWSTracing</span>(ctx context.Context) <span style="color:#ff7b72">func</span>() {
+</span></span><span style="display:flex;"><span>    exporter, err <span style="color:#ff7b72;font-weight:bold">:=</span> otlptracehttp.<span style="color:#d2a8ff;font-weight:bold">New</span>(ctx,
+</span></span><span style="display:flex;"><span>        otlptracehttp.<span style="color:#d2a8ff;font-weight:bold">WithEndpoint</span>(<span style="color:#a5d6ff">&#34;https://api.honeycomb.io&#34;</span>),
+</span></span><span style="display:flex;"><span>        otlptracehttp.<span style="color:#d2a8ff;font-weight:bold">WithHeaders</span>(<span style="color:#ff7b72">map</span>[<span style="color:#ff7b72">string</span>]<span style="color:#ff7b72">string</span>{
+</span></span><span style="display:flex;"><span>            <span style="color:#a5d6ff">&#34;x-honeycomb-team&#34;</span>: os.<span style="color:#d2a8ff;font-weight:bold">Getenv</span>(<span style="color:#a5d6ff">&#34;HONEYCOMB_API_KEY&#34;</span>),
+</span></span><span style="display:flex;"><span>        }),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>        log.<span style="color:#d2a8ff;font-weight:bold">Fatal</span>(err)
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    tp <span style="color:#ff7b72;font-weight:bold">:=</span> trace.<span style="color:#d2a8ff;font-weight:bold">NewTracerProvider</span>(
+</span></span><span style="display:flex;"><span>        trace.<span style="color:#d2a8ff;font-weight:bold">WithBatcher</span>(exporter),
+</span></span><span style="display:flex;"><span>        trace.<span style="color:#d2a8ff;font-weight:bold">WithResource</span>(resource.<span style="color:#d2a8ff;font-weight:bold">NewWithAttributes</span>(
+</span></span><span style="display:flex;"><span>            semconv.SchemaURL,
+</span></span><span style="display:flex;"><span>            semconv.ServiceNameKey.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;cobra-app&#34;</span>),
+</span></span><span style="display:flex;"><span>        )),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    otel.<span style="color:#d2a8ff;font-weight:bold">SetTracerProvider</span>(tp)
+</span></span><span style="display:flex;"><span>    otel.<span style="color:#d2a8ff;font-weight:bold">SetTextMapPropagator</span>(xray.Propagator{})
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> <span style="color:#ff7b72">func</span>() { tp.<span style="color:#d2a8ff;font-weight:bold">Shutdown</span>(ctx) }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h4 id="google-cloud-trace">Google Cloud Trace</h4>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>    texporter <span style="color:#a5d6ff">&#34;github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/trace&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">initGCPTracing</span>(ctx context.Context, projectID <span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">func</span>() {
+</span></span><span style="display:flex;"><span>    exporter, err <span style="color:#ff7b72;font-weight:bold">:=</span> texporter.<span style="color:#d2a8ff;font-weight:bold">New</span>(texporter.<span style="color:#d2a8ff;font-weight:bold">WithProjectID</span>(projectID))
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>        log.<span style="color:#d2a8ff;font-weight:bold">Fatal</span>(err)
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    tp <span style="color:#ff7b72;font-weight:bold">:=</span> trace.<span style="color:#d2a8ff;font-weight:bold">NewTracerProvider</span>(
+</span></span><span style="display:flex;"><span>        trace.<span style="color:#d2a8ff;font-weight:bold">WithBatcher</span>(exporter),
+</span></span><span style="display:flex;"><span>        trace.<span style="color:#d2a8ff;font-weight:bold">WithResource</span>(resource.<span style="color:#d2a8ff;font-weight:bold">NewWithAttributes</span>(
+</span></span><span style="display:flex;"><span>            semconv.SchemaURL,
+</span></span><span style="display:flex;"><span>            semconv.ServiceNameKey.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;cobra-app&#34;</span>),
+</span></span><span style="display:flex;"><span>            semconv.ServiceVersionKey.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;1.0.0&#34;</span>),
+</span></span><span style="display:flex;"><span>        )),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    otel.<span style="color:#d2a8ff;font-weight:bold">SetTracerProvider</span>(tp)
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> <span style="color:#ff7b72">func</span>() { tp.<span style="color:#d2a8ff;font-weight:bold">Shutdown</span>(ctx) }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h2 id="best-practices">Best Practices</h2>
+<h3 id="performance-considerations">Performance Considerations</h3>
+<p><strong>Sampling Strategy</strong>: Don&rsquo;t trace every operation in production:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">import</span> <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/sdk/trace&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// Sample 1% of traces in production</span>
+</span></span><span style="display:flex;"><span>sampler <span style="color:#ff7b72;font-weight:bold">:=</span> trace.<span style="color:#d2a8ff;font-weight:bold">TraceIDRatioBased</span>(<span style="color:#a5d6ff">0.01</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// Use parent-based sampling to maintain trace consistency</span>
+</span></span><span style="display:flex;"><span>sampler = trace.<span style="color:#d2a8ff;font-weight:bold">ParentBased</span>(sampler)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>tp <span style="color:#ff7b72;font-weight:bold">:=</span> trace.<span style="color:#d2a8ff;font-weight:bold">NewTracerProvider</span>(
+</span></span><span style="display:flex;"><span>    trace.<span style="color:#d2a8ff;font-weight:bold">WithSampler</span>(sampler),
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// ... other options</span>
+</span></span><span style="display:flex;"><span>)</span></span></code></pre></div></code></pre></div>
+</div>
+<p><strong>Attribute Management</strong>: Keep span attributes relevant and bounded:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// Good: Bounded, useful attributes</span>
+</span></span><span style="display:flex;"><span>span.<span style="color:#d2a8ff;font-weight:bold">SetAttributes</span>(
+</span></span><span style="display:flex;"><span>    attribute.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;user.id&#34;</span>, userID),
+</span></span><span style="display:flex;"><span>    attribute.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;operation.type&#34;</span>, <span style="color:#a5d6ff">&#34;file_upload&#34;</span>),
+</span></span><span style="display:flex;"><span>    attribute.<span style="color:#d2a8ff;font-weight:bold">Int</span>(<span style="color:#a5d6ff">&#34;file.size_mb&#34;</span>, sizeInMB),
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// Avoid: Unbounded attributes that can cause cardinality issues</span>
+</span></span><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// span.SetAttributes(attribute.String(&#34;file.content&#34;, content)) // DON&#39;T DO THIS</span></span></span></code></pre></div></code></pre></div>
+</div>
+<h3 id="context-propagation-patterns">Context Propagation Patterns</h3>
+<p><strong>Passing Context Through Command Hierarchy</strong>:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">var</span> rootCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>    Use: <span style="color:#a5d6ff">&#34;myapp&#34;</span>,
+</span></span><span style="display:flex;"><span>    PersistentPreRunE: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>        ctx <span style="color:#ff7b72;font-weight:bold">:=</span> cmd.<span style="color:#d2a8ff;font-weight:bold">Context</span>()
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#8b949e;font-style:italic">// Add common attributes to all child commands</span>
+</span></span><span style="display:flex;"><span>        ctx, span <span style="color:#ff7b72;font-weight:bold">:=</span> tracer.<span style="color:#d2a8ff;font-weight:bold">Start</span>(ctx, <span style="color:#a5d6ff">&#34;command_execution&#34;</span>,
+</span></span><span style="display:flex;"><span>            trace.<span style="color:#d2a8ff;font-weight:bold">WithAttributes</span>(
+</span></span><span style="display:flex;"><span>                attribute.<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;command.name&#34;</span>, cmd.<span style="color:#d2a8ff;font-weight:bold">Name</span>()),
+</span></span><span style="display:flex;"><span>                attribute.<span style="color:#d2a8ff;font-weight:bold">StringSlice</span>(<span style="color:#a5d6ff">&#34;command.args&#34;</span>, args),
+</span></span><span style="display:flex;"><span>            ),
+</span></span><span style="display:flex;"><span>        )
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#8b949e;font-style:italic">// Store span in context for cleanup in PersistentPostRun</span>
+</span></span><span style="display:flex;"><span>        cmd.<span style="color:#d2a8ff;font-weight:bold">SetContext</span>(context.<span style="color:#d2a8ff;font-weight:bold">WithValue</span>(ctx, <span style="color:#a5d6ff">&#34;rootSpan&#34;</span>, span))
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>    },
+</span></span><span style="display:flex;"><span>    PersistentPostRunE: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">if</span> span, ok <span style="color:#ff7b72;font-weight:bold">:=</span> cmd.<span style="color:#d2a8ff;font-weight:bold">Context</span>().<span style="color:#d2a8ff;font-weight:bold">Value</span>(<span style="color:#a5d6ff">&#34;rootSpan&#34;</span>).(trace.Span); ok {
+</span></span><span style="display:flex;"><span>            span.<span style="color:#d2a8ff;font-weight:bold">End</span>()
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>    },
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h3 id="production-deployment">Production Deployment</h3>
+<p><strong>Resource Configuration</strong>:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">createProductionResource</span>(ctx context.Context) (<span style="color:#ff7b72;font-weight:bold">*</span>resource.Resource, <span style="color:#ff7b72">error</span>) {
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> resource.<span style="color:#d2a8ff;font-weight:bold">New</span>(ctx,
+</span></span><span style="display:flex;"><span>        resource.<span style="color:#d2a8ff;font-weight:bold">WithFromEnv</span>(),      <span style="color:#8b949e;font-style:italic">// Read OTEL_RESOURCE_ATTRIBUTES</span>
+</span></span><span style="display:flex;"><span>        resource.<span style="color:#d2a8ff;font-weight:bold">WithProcess</span>(),      <span style="color:#8b949e;font-style:italic">// Add process information</span>
+</span></span><span style="display:flex;"><span>        resource.<span style="color:#d2a8ff;font-weight:bold">WithOS</span>(),          <span style="color:#8b949e;font-style:italic">// Add OS information</span>
+</span></span><span style="display:flex;"><span>        resource.<span style="color:#d2a8ff;font-weight:bold">WithContainer</span>(),   <span style="color:#8b949e;font-style:italic">// Add container information if running in one</span>
+</span></span><span style="display:flex;"><span>        resource.<span style="color:#d2a8ff;font-weight:bold">WithHost</span>(),        <span style="color:#8b949e;font-style:italic">// Add host information</span>
+</span></span><span style="display:flex;"><span>        resource.<span style="color:#d2a8ff;font-weight:bold">WithAttributes</span>(
+</span></span><span style="display:flex;"><span>            semconv.ServiceNameKey.<span style="color:#d2a8ff;font-weight:bold">String</span>(os.<span style="color:#d2a8ff;font-weight:bold">Getenv</span>(<span style="color:#a5d6ff">&#34;SERVICE_NAME&#34;</span>)),
+</span></span><span style="display:flex;"><span>            semconv.ServiceVersionKey.<span style="color:#d2a8ff;font-weight:bold">String</span>(os.<span style="color:#d2a8ff;font-weight:bold">Getenv</span>(<span style="color:#a5d6ff">&#34;SERVICE_VERSION&#34;</span>)),
+</span></span><span style="display:flex;"><span>            semconv.DeploymentEnvironmentKey.<span style="color:#d2a8ff;font-weight:bold">String</span>(os.<span style="color:#d2a8ff;font-weight:bold">Getenv</span>(<span style="color:#a5d6ff">&#34;ENVIRONMENT&#34;</span>)),
+</span></span><span style="display:flex;"><span>        ),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p><strong>Graceful Shutdown</strong>:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">main</span>() {
+</span></span><span style="display:flex;"><span>    ctx, cancel <span style="color:#ff7b72;font-weight:bold">:=</span> context.<span style="color:#d2a8ff;font-weight:bold">WithCancel</span>(context.<span style="color:#d2a8ff;font-weight:bold">Background</span>())
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">defer</span> <span style="color:#d2a8ff;font-weight:bold">cancel</span>()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#8b949e;font-style:italic">// Setup graceful shutdown</span>
+</span></span><span style="display:flex;"><span>    shutdown <span style="color:#ff7b72;font-weight:bold">:=</span> make(<span style="color:#ff7b72">chan</span> os.Signal, <span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>    signal.<span style="color:#d2a8ff;font-weight:bold">Notify</span>(shutdown, syscall.SIGINT, syscall.SIGTERM)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    tracingShutdown <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#d2a8ff;font-weight:bold">initTracing</span>(ctx, <span style="color:#a5d6ff">&#34;myapp&#34;</span>)
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">go</span> <span style="color:#ff7b72">func</span>() {
+</span></span><span style="display:flex;"><span>        <span style="color:#ff7b72;font-weight:bold">&lt;-</span>shutdown
+</span></span><span style="display:flex;"><span>        log.<span style="color:#d2a8ff;font-weight:bold">Println</span>(<span style="color:#a5d6ff">&#34;Shutting down gracefully...&#34;</span>)
+</span></span><span style="display:flex;"><span>        <span style="color:#d2a8ff;font-weight:bold">cancel</span>()
+</span></span><span style="display:flex;"><span>        <span style="color:#d2a8ff;font-weight:bold">tracingShutdown</span>()
+</span></span><span style="display:flex;"><span>    }()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> rootCmd.<span style="color:#d2a8ff;font-weight:bold">ExecuteContext</span>(ctx); err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>        log.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Command execution failed: %v&#34;</span>, err)
+</span></span><span style="display:flex;"><span>        os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3 id="common-issues">Common Issues</h3>
+<p><strong>Problem</strong>: Traces not appearing in backend
+<strong>Solution</strong>: Verify exporter configuration and network connectivity:</p>
+<div class="mockup-code my-4 not-prose"><pre><code># Test OTLP endpoint connectivity</code></pre><pre data-prefix="$"><code>curl -v http://localhost:4318/v1/traces \</code></pre><pre><code>-H &#34;Content-Type: application/json&#34; \</code></pre><pre><code>-d &#39;{&#34;resourceSpans&#34;:[]}&#39;</code></pre><pre><code># Check if service is receiving traces</code></pre><pre data-prefix="$"><code>docker logs jaeger</code></pre></div>
+<p><strong>Problem</strong>: High memory usage from tracing
+<strong>Solution</strong>: Implement proper sampling and batch configuration:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span>tp <span style="color:#ff7b72;font-weight:bold">:=</span> trace.<span style="color:#d2a8ff;font-weight:bold">NewTracerProvider</span>(
+</span></span><span style="display:flex;"><span>    trace.<span style="color:#d2a8ff;font-weight:bold">WithSampler</span>(trace.<span style="color:#d2a8ff;font-weight:bold">TraceIDRatioBased</span>(<span style="color:#a5d6ff">0.1</span>)), <span style="color:#8b949e;font-style:italic">// Sample 10%</span>
+</span></span><span style="display:flex;"><span>    trace.<span style="color:#d2a8ff;font-weight:bold">WithBatcher</span>(exporter,
+</span></span><span style="display:flex;"><span>        trace.<span style="color:#d2a8ff;font-weight:bold">WithBatchTimeout</span>(time.Second<span style="color:#ff7b72;font-weight:bold">*</span><span style="color:#a5d6ff">5</span>),
+</span></span><span style="display:flex;"><span>        trace.<span style="color:#d2a8ff;font-weight:bold">WithMaxExportBatchSize</span>(<span style="color:#a5d6ff">512</span>),
+</span></span><span style="display:flex;"><span>        trace.<span style="color:#d2a8ff;font-weight:bold">WithMaxQueueSize</span>(<span style="color:#a5d6ff">2048</span>),
+</span></span><span style="display:flex;"><span>    ),
+</span></span><span style="display:flex;"><span>)</span></span></code></pre></div></code></pre></div>
+</div>
+<p><strong>Problem</strong>: Missing trace context between commands
+<strong>Solution</strong>: Ensure context is properly propagated:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// In parent command</span>
+</span></span><span style="display:flex;"><span>subCtx <span style="color:#ff7b72;font-weight:bold">:=</span> context.<span style="color:#d2a8ff;font-weight:bold">WithValue</span>(cmd.<span style="color:#d2a8ff;font-weight:bold">Context</span>(), <span style="color:#a5d6ff">&#34;trace.parent&#34;</span>, span.<span style="color:#d2a8ff;font-weight:bold">SpanContext</span>())
+</span></span><span style="display:flex;"><span>cmd.<span style="color:#d2a8ff;font-weight:bold">SetContext</span>(subCtx)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#8b949e;font-style:italic">// In child command  </span>
+</span></span><span style="display:flex;"><span>parentSpanCtx <span style="color:#ff7b72;font-weight:bold">:=</span> cmd.<span style="color:#d2a8ff;font-weight:bold">Context</span>().<span style="color:#d2a8ff;font-weight:bold">Value</span>(<span style="color:#a5d6ff">&#34;trace.parent&#34;</span>).(trace.SpanContext)
+</span></span><span style="display:flex;"><span>ctx, span <span style="color:#ff7b72;font-weight:bold">:=</span> tracer.<span style="color:#d2a8ff;font-weight:bold">Start</span>(cmd.<span style="color:#d2a8ff;font-weight:bold">Context</span>(), <span style="color:#a5d6ff">&#34;child_operation&#34;</span>,
+</span></span><span style="display:flex;"><span>    trace.<span style="color:#d2a8ff;font-weight:bold">WithLinks</span>(trace.Link{SpanContext: parentSpanCtx}),
+</span></span><span style="display:flex;"><span>)</span></span></code></pre></div></code></pre></div>
+</div>
+<h3 id="debugging-techniques">Debugging Techniques</h3>
+<p><strong>Enable Debug Logging</strong>:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/exporters/stdout/stdouttrace&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">enableDebugTracing</span>(ctx context.Context) trace.SpanExporter {
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> stdouttrace.<span style="color:#d2a8ff;font-weight:bold">New</span>(
+</span></span><span style="display:flex;"><span>        stdouttrace.<span style="color:#d2a8ff;font-weight:bold">WithPrettyPrint</span>(),
+</span></span><span style="display:flex;"><span>        stdouttrace.<span style="color:#d2a8ff;font-weight:bold">WithoutTimestamps</span>(),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p><strong>Validate Instrumentation</strong>:</p>
+<div class="mockup-code my-4 not-prose"><pre><code># Run with trace debugging enabled</code></pre><pre data-prefix="$"><code>OTEL_LOG_LEVEL=debug ./myapp deploy staging</code></pre><pre><code># Use otel-cli for testing</code></pre><pre data-prefix="$"><code>otel-cli exec --service myapp-test --name test_operation -- \</code></pre><pre><code>./myapp process --file example.txt</code></pre></div>
+<h3 id="performance-monitoring">Performance Monitoring</h3>
+<p>Monitor the performance impact of tracing on your CLI applications:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/metric&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a5d6ff">&#34;go.opentelemetry.io/otel/metric/global&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> (
+</span></span><span style="display:flex;"><span>    spanCounter = global.<span style="color:#d2a8ff;font-weight:bold">Meter</span>(<span style="color:#a5d6ff">&#34;myapp&#34;</span>).<span style="color:#d2a8ff;font-weight:bold">NewInt64Counter</span>(
+</span></span><span style="display:flex;"><span>        <span style="color:#a5d6ff">&#34;spans_created_total&#34;</span>,
+</span></span><span style="display:flex;"><span>        metric.<span style="color:#d2a8ff;font-weight:bold">WithDescription</span>(<span style="color:#a5d6ff">&#34;Total number of spans created&#34;</span>),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    tracingOverhead = global.<span style="color:#d2a8ff;font-weight:bold">Meter</span>(<span style="color:#a5d6ff">&#34;myapp&#34;</span>).<span style="color:#d2a8ff;font-weight:bold">NewFloat64Histogram</span>(
+</span></span><span style="display:flex;"><span>        <span style="color:#a5d6ff">&#34;tracing_overhead_duration_ms&#34;</span>,
+</span></span><span style="display:flex;"><span>        metric.<span style="color:#d2a8ff;font-weight:bold">WithDescription</span>(<span style="color:#a5d6ff">&#34;Overhead introduced by tracing operations&#34;</span>),
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">instrumentedOperation</span>(ctx context.Context) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>    start <span style="color:#ff7b72;font-weight:bold">:=</span> time.<span style="color:#d2a8ff;font-weight:bold">Now</span>()
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">defer</span> <span style="color:#ff7b72">func</span>() {
+</span></span><span style="display:flex;"><span>        overhead <span style="color:#ff7b72;font-weight:bold">:=</span> time.<span style="color:#d2a8ff;font-weight:bold">Since</span>(start).<span style="color:#d2a8ff;font-weight:bold">Seconds</span>() <span style="color:#ff7b72;font-weight:bold">*</span> <span style="color:#a5d6ff">1000</span>
+</span></span><span style="display:flex;"><span>        tracingOverhead.<span style="color:#d2a8ff;font-weight:bold">Record</span>(ctx, overhead)
+</span></span><span style="display:flex;"><span>    }()
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    ctx, span <span style="color:#ff7b72;font-weight:bold">:=</span> tracer.<span style="color:#d2a8ff;font-weight:bold">Start</span>(ctx, <span style="color:#a5d6ff">&#34;operation&#34;</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">defer</span> span.<span style="color:#d2a8ff;font-weight:bold">End</span>()
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    spanCounter.<span style="color:#d2a8ff;font-weight:bold">Add</span>(ctx, <span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#ff7b72">return</span> <span style="color:#d2a8ff;font-weight:bold">doActualWork</span>(ctx)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p>Your Cobra CLI applications are now observable from day one. This comprehensive tracing setup provides visibility into command execution, performance bottlenecks, and error patterns, transforming your CLI tools into fully observable systems that integrate seamlessly with modern observability platforms.</p>
+
+            </article>
+        </div>
+    </div> 
+
+    <div class="drawer-side">
+        <label for="doc-drawer" class="drawer-overlay"></label> 
+        <aside class="bg-base-200 w-72 min-w-[18rem] max-w-[18rem] flex-none min-h-full p-4 overflow-x-hidden overflow-y-auto">
+            <h2 class="text-xl font-bold mb-4 p-2">Documentation</h2>
+
+<ul class="menu w-full overflow-x-hidden">
+    
+    
+
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Tutorials</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/getting-started/index.html">Getting Started with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/first-cli/index.html">My First CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/12-factor-app/index.html">Building a 12-Factor App with Viper Integration</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/customizing-cli/index.html">Customizing Your CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details open>
+                <summary class="w-full break-words whitespace-normal">How-To Guides</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../shell-completion/index.html">Shell Completion</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../working-with-commands/index.html">Working with Commands</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../clis-for-llms/index.html">Generate LLM‑Ready CLI Docs with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../working-with-flags/index.html">Working with Flags</a>
+                        </li>
+                    
+                        <li class="active">
+                            <a class="w-full whitespace-normal break-words" href="index.html">Context &amp; Tracing Support</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Explanations</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/philosophy/index.html">Philosophy of Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/enterprise-guide/index.html">Enterprise Guide to Cobra</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Learning Resources</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/creators-corner/index.html">The Creator&#39;s Corner</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/learning-journey/index.html">The Cobra &amp; Viper Journey</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/books-and-references/index.html">Books &amp; References</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/community-knowledge/index.html">Community Knowledge Base</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Examples</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/01-text-formatter/index.html">Text Formatter CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/02-task-manager/index.html">Task Manager CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/03-api-inspector/index.html">API Inspector CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+</ul>
+        </aside>
+    </div>
+</div>
+
+  </main>
+  <footer class="footer p-10 bg-base-200 text-base-content items-start grid grid-cols-1 md:grid-cols-3 gap-8">
+    <nav>
+  <h6 class="footer-title">Docs</h6> 
+  <a href="../../tutorials/getting-started/index.html" class="link link-hover">Getting Started</a>
+  <a href="../index.html" class="link link-hover">How-To Guides</a>
+  <a href="https://pkg.go.dev/github.com/spf13/cobra" class="link link-hover" target="_blank">Reference</a>
+  <a href="../../explanations/index.html" class="link link-hover">Explanations</a>
+</nav> 
+<nav>
+  <h6 class="footer-title">Community</h6> 
+  <a href="https://github.com/spf13/cobra" class="link link-hover" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/spf13/cobra/discussions" class="link link-hover" target="_blank" rel="noopener">Discussions</a>
+  <a href="https://github.com/spf13/cobra/issues" class="link link-hover" target="_blank" rel="noopener">Issue Tracker</a>
+</nav> 
+<aside>
+  <p>Copyright © 2025 The Cobra Authors.</p>
+  <p>Released under the <a href="https://www.apache.org/licenses/LICENSE-2.0" class="link link-hover" target="_blank" rel="noopener">Apache 2.0 License</a>.</p>
+  <p>Enterprise-ready • Production-tested</p>
+</aside>
+
+  </footer>
+</body>
+</html>

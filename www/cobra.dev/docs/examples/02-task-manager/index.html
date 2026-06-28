@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en-us" data-theme="winter">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager CLI | Cobra: A Commander for Modern CLI Apps</title>
+
+
+
+
+
+  
+    
+      <link rel="stylesheet" href="../../../css/main.a036e6954f0228dce8c3380d73f8019b39ec8d9a181d731d8da966f04fb0ff3c.css" integrity="sha256-oDbmlU8CKNzowzgNc/gBmznsjZoYHXMdjalm8E&#43;w/zw=" crossorigin="anonymous">
+    
+  
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  const themeController = document.querySelector('.theme-controller');
+  const htmlElement = document.documentElement;
+  
+  if (themeController) {
+    
+    const savedTheme = localStorage.getItem('theme') || 'winter';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    
+    
+    themeController.checked = savedTheme === 'night';
+    
+    
+    themeController.addEventListener('change', function() {
+      const newTheme = this.checked ? 'night' : 'winter';
+      htmlElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    });
+  }
+});
+</script>
+    
+<meta name="description" content="An intermediate example showcasing subcommands and persistent storage">
+
+<meta property="og:title" content="Task Manager CLI">
+<meta property="og:description" content="An intermediate example showcasing subcommands and persistent storage">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cobra.dev/docs/examples/02-task-manager/">
+
+</head>
+<body class="min-h-screen flex flex-col">
+  <header>
+    <div class="navbar fixed top-0 left-0 right-0 z-50 w-full bg-base-100 border-b border-base-300">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+      </div>
+      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z- p-2 shadow bg-base-100 rounded-box w-52">
+        
+          <li><a href="../../index.html">Documentation</a></li>
+        
+          <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+          <li><a href="../../../blog/index.html">Blog</a></li>
+        
+          <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+          <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      </ul>
+    </div>
+    <a href="../../../index.html" class="btn btn-ghost text-xl">
+      <img src="../../../images/logos/cobra-mascot.png" 
+           alt="Cobra Mascot" 
+           class="h-8 w-auto" />
+      <span class="ml-2">Cobra</span>
+    </a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+        <li><a href="../../index.html">Documentation</a></li>
+        
+      
+        
+        <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+      
+        
+        <li><a href="../../../blog/index.html">Blog</a></li>
+        
+      
+        
+      
+        
+      
+    </ul>
+  </div>
+  <div class="navbar-end hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+      
+        
+      
+        
+      
+        
+        <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+      
+        
+        <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      
+    </ul>
+    <div class="ml-4">
+      <label class="swap swap-rotate">
+  <input type="checkbox" class="theme-controller" value="night" aria-label="Toggle theme">
+  
+  
+  <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/>
+  </svg>
+  
+  
+  <svg class="swap-on h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z"/>
+  </svg>
+</label>
+    </div>
+  </div>
+</div>
+  </header>
+  <main class="flex-grow pt-16">
+    
+<div class="drawer lg:drawer-open min-h-screen">
+    <input id="doc-drawer" type="checkbox" class="drawer-toggle" />
+    
+    <div class="drawer-content">
+        <label for="doc-drawer" class="btn btn-square btn-ghost lg:hidden fixed top-4 right-4 z-50">
+            <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </label>
+        
+        <div class="container mx-auto p-4 lg:p-8">
+            <article class="prose max-w-none">
+                
+                
+                <h1 id="task-manager-cli">Task Manager CLI</h1>
+<p>Build a personal task management application that demonstrates advanced Cobra features. This intermediate example showcases command hierarchies, data persistence, and configuration management.</p>
+<h2 id="what-youll-build">What You&rsquo;ll Build</h2>
+<p>A command-line task manager called <code>taskman</code> with these capabilities:</p>
+<ul>
+<li>Add new tasks with descriptions and priorities</li>
+<li>List all tasks with filtering options</li>
+<li>Mark tasks as completed</li>
+<li>Delete unwanted tasks</li>
+<li>Persistent storage using JSON files</li>
+<li>Configuration for default settings</li>
+</ul>
+<h2 id="features-demonstrated">Features Demonstrated</h2>
+<ul>
+<li><strong>Subcommands</strong> with hierarchical structure</li>
+<li><strong>Persistent flags</strong> available to all subcommands</li>
+<li><strong>Local storage</strong> using JSON files</li>
+<li><strong>Input validation</strong> with custom validators</li>
+<li><strong>Configuration files</strong> for user preferences</li>
+<li><strong>Structured data</strong> handling with Go structs</li>
+</ul>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> main
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;encoding/json&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;os&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;path/filepath&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;strconv&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;strings&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;time&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/cobra&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/viper&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">type</span> Task <span style="color:#ff7b72">struct</span> {
+</span></span><span style="display:flex;"><span>	ID          <span style="color:#ff7b72">int</span>       <span style="color:#a5d6ff">`json:&#34;id&#34;`</span>
+</span></span><span style="display:flex;"><span>	Description <span style="color:#ff7b72">string</span>    <span style="color:#a5d6ff">`json:&#34;description&#34;`</span>  
+</span></span><span style="display:flex;"><span>	Priority    <span style="color:#ff7b72">string</span>    <span style="color:#a5d6ff">`json:&#34;priority&#34;`</span>
+</span></span><span style="display:flex;"><span>	Completed   <span style="color:#ff7b72">bool</span>      <span style="color:#a5d6ff">`json:&#34;completed&#34;`</span>
+</span></span><span style="display:flex;"><span>	CreatedAt   time.Time <span style="color:#a5d6ff">`json:&#34;created_at&#34;`</span>
+</span></span><span style="display:flex;"><span>	CompletedAt <span style="color:#ff7b72;font-weight:bold">*</span>time.Time <span style="color:#a5d6ff">`json:&#34;completed_at,omitempty&#34;`</span>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">type</span> TaskManager <span style="color:#ff7b72">struct</span> {
+</span></span><span style="display:flex;"><span>	Tasks    []Task <span style="color:#a5d6ff">`json:&#34;tasks&#34;`</span>
+</span></span><span style="display:flex;"><span>	NextID   <span style="color:#ff7b72">int</span>    <span style="color:#a5d6ff">`json:&#34;next_id&#34;`</span>
+</span></span><span style="display:flex;"><span>	FilePath <span style="color:#ff7b72">string</span> <span style="color:#a5d6ff">`json:&#34;-&#34;`</span>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> (
+</span></span><span style="display:flex;"><span>	taskFile    <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>	priority    <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>	showAll     <span style="color:#ff7b72">bool</span>
+</span></span><span style="display:flex;"><span>	taskManager <span style="color:#ff7b72;font-weight:bold">*</span>TaskManager
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> rootCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use:   <span style="color:#a5d6ff">&#34;taskman&#34;</span>,
+</span></span><span style="display:flex;"><span>	Short: <span style="color:#a5d6ff">&#34;A personal task manager&#34;</span>,
+</span></span><span style="display:flex;"><span>	Long: <span style="color:#a5d6ff">`taskman is a CLI task manager that helps you organize your work.
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">Store tasks locally with priorities, mark them complete, and keep
+</span></span></span><span style="display:flex;"><span><span style="color:#a5d6ff">track of your productivity over time.`</span>,
+</span></span><span style="display:flex;"><span>	PersistentPreRun: loadTasks,
+</span></span><span style="display:flex;"><span>	PersistentPostRun: saveTasks,
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> addCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use:   <span style="color:#a5d6ff">&#34;add [description]&#34;</span>,
+</span></span><span style="display:flex;"><span>	Short: <span style="color:#a5d6ff">&#34;Add a new task&#34;</span>,
+</span></span><span style="display:flex;"><span>	Long:  <span style="color:#a5d6ff">&#34;Add a new task with description and optional priority (high, medium, low)&#34;</span>,
+</span></span><span style="display:flex;"><span>	Args:  cobra.<span style="color:#d2a8ff;font-weight:bold">MinimumNArgs</span>(<span style="color:#a5d6ff">1</span>),
+</span></span><span style="display:flex;"><span>	Run:   addTask,
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> listCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use:   <span style="color:#a5d6ff">&#34;list&#34;</span>,
+</span></span><span style="display:flex;"><span>	Short: <span style="color:#a5d6ff">&#34;List all tasks&#34;</span>,
+</span></span><span style="display:flex;"><span>	Long:  <span style="color:#a5d6ff">&#34;List tasks with optional filtering by completion status&#34;</span>,
+</span></span><span style="display:flex;"><span>	Run:   listTasks,
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> completeCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use:   <span style="color:#a5d6ff">&#34;complete [task-id]&#34;</span>,
+</span></span><span style="display:flex;"><span>	Short: <span style="color:#a5d6ff">&#34;Mark a task as completed&#34;</span>,
+</span></span><span style="display:flex;"><span>	Args:  cobra.<span style="color:#d2a8ff;font-weight:bold">ExactArgs</span>(<span style="color:#a5d6ff">1</span>),
+</span></span><span style="display:flex;"><span>	Run:   completeTask,
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> deleteCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use:   <span style="color:#a5d6ff">&#34;delete [task-id]&#34;</span>, 
+</span></span><span style="display:flex;"><span>	Short: <span style="color:#a5d6ff">&#34;Delete a task&#34;</span>,
+</span></span><span style="display:flex;"><span>	Args:  cobra.<span style="color:#d2a8ff;font-weight:bold">ExactArgs</span>(<span style="color:#a5d6ff">1</span>),
+</span></span><span style="display:flex;"><span>	Run:   deleteTask,
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Persistent flags available to all commands</span>
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVar</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>taskFile, <span style="color:#a5d6ff">&#34;file&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;task file (default is $HOME/.taskman.json)&#34;</span>)
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Local flags for specific commands  </span>
+</span></span><span style="display:flex;"><span>	addCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVarP</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>priority, <span style="color:#a5d6ff">&#34;priority&#34;</span>, <span style="color:#a5d6ff">&#34;p&#34;</span>, <span style="color:#a5d6ff">&#34;medium&#34;</span>, <span style="color:#a5d6ff">&#34;task priority (high, medium, low)&#34;</span>)
+</span></span><span style="display:flex;"><span>	listCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">BoolVarP</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>showAll, <span style="color:#a5d6ff">&#34;all&#34;</span>, <span style="color:#a5d6ff">&#34;a&#34;</span>, <span style="color:#79c0ff">false</span>, <span style="color:#a5d6ff">&#34;show completed tasks too&#34;</span>)
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Add subcommands</span>
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(addCmd, listCmd, completeCmd, deleteCmd)
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Setup configuration</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#d2a8ff;font-weight:bold">setupConfig</span>()
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">setupConfig</span>() {
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">SetConfigName</span>(<span style="color:#a5d6ff">&#34;taskman&#34;</span>)
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">SetConfigType</span>(<span style="color:#a5d6ff">&#34;yaml&#34;</span>)
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">AddConfigPath</span>(<span style="color:#a5d6ff">&#34;$HOME&#34;</span>)
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">SetDefault</span>(<span style="color:#a5d6ff">&#34;priority&#34;</span>, <span style="color:#a5d6ff">&#34;medium&#34;</span>)
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">SetDefault</span>(<span style="color:#a5d6ff">&#34;file&#34;</span>, filepath.<span style="color:#d2a8ff;font-weight:bold">Join</span>(os.<span style="color:#d2a8ff;font-weight:bold">Getenv</span>(<span style="color:#a5d6ff">&#34;HOME&#34;</span>), <span style="color:#a5d6ff">&#34;.taskman.json&#34;</span>))
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">ReadInConfig</span>()
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">getTaskFile</span>() <span style="color:#ff7b72">string</span> {
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> taskFile <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#a5d6ff">&#34;&#34;</span> {
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span> taskFile
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">return</span> viper.<span style="color:#d2a8ff;font-weight:bold">GetString</span>(<span style="color:#a5d6ff">&#34;file&#34;</span>)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">loadTasks</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>	file <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#d2a8ff;font-weight:bold">getTaskFile</span>()
+</span></span><span style="display:flex;"><span>	taskManager = <span style="color:#ff7b72;font-weight:bold">&amp;</span>TaskManager{
+</span></span><span style="display:flex;"><span>		Tasks:    make([]Task, <span style="color:#a5d6ff">0</span>),
+</span></span><span style="display:flex;"><span>		NextID:   <span style="color:#a5d6ff">1</span>,
+</span></span><span style="display:flex;"><span>		FilePath: file,
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> data, err <span style="color:#ff7b72;font-weight:bold">:=</span> os.<span style="color:#d2a8ff;font-weight:bold">ReadFile</span>(file); err <span style="color:#ff7b72;font-weight:bold">==</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		json.<span style="color:#d2a8ff;font-weight:bold">Unmarshal</span>(data, taskManager)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">saveTasks</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>	data, err <span style="color:#ff7b72;font-weight:bold">:=</span> json.<span style="color:#d2a8ff;font-weight:bold">MarshalIndent</span>(taskManager, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;  &#34;</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Error saving tasks: %v\n&#34;</span>, err)
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	os.<span style="color:#d2a8ff;font-weight:bold">WriteFile</span>(taskManager.FilePath, data, <span style="color:#a5d6ff">0644</span>)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">addTask</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>	description <span style="color:#ff7b72;font-weight:bold">:=</span> strings.<span style="color:#d2a8ff;font-weight:bold">Join</span>(args, <span style="color:#a5d6ff">&#34; &#34;</span>)
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Validate priority</span>
+</span></span><span style="display:flex;"><span>	validPriorities <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#ff7b72">map</span>[<span style="color:#ff7b72">string</span>]<span style="color:#ff7b72">bool</span>{<span style="color:#a5d6ff">&#34;high&#34;</span>: <span style="color:#79c0ff">true</span>, <span style="color:#a5d6ff">&#34;medium&#34;</span>: <span style="color:#79c0ff">true</span>, <span style="color:#a5d6ff">&#34;low&#34;</span>: <span style="color:#79c0ff">true</span>}
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> !validPriorities[priority] {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Invalid priority &#39;%s&#39;. Use: high, medium, or low\n&#34;</span>, priority)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	task <span style="color:#ff7b72;font-weight:bold">:=</span> Task{
+</span></span><span style="display:flex;"><span>		ID:          taskManager.NextID,
+</span></span><span style="display:flex;"><span>		Description: description,
+</span></span><span style="display:flex;"><span>		Priority:    priority,
+</span></span><span style="display:flex;"><span>		Completed:   <span style="color:#79c0ff">false</span>,
+</span></span><span style="display:flex;"><span>		CreatedAt:   time.<span style="color:#d2a8ff;font-weight:bold">Now</span>(),
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	taskManager.Tasks = append(taskManager.Tasks, task)
+</span></span><span style="display:flex;"><span>	taskManager.NextID<span style="color:#ff7b72;font-weight:bold">++</span>
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Added task #%d: %s [%s]\n&#34;</span>, task.ID, task.Description, task.Priority)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">listTasks</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> len(taskManager.Tasks) <span style="color:#ff7b72;font-weight:bold">==</span> <span style="color:#a5d6ff">0</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(<span style="color:#a5d6ff">&#34;No tasks found.&#34;</span>)
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;%-4s %-10s %-50s %-10s %s\n&#34;</span>, <span style="color:#a5d6ff">&#34;ID&#34;</span>, <span style="color:#a5d6ff">&#34;STATUS&#34;</span>, <span style="color:#a5d6ff">&#34;DESCRIPTION&#34;</span>, <span style="color:#a5d6ff">&#34;PRIORITY&#34;</span>, <span style="color:#a5d6ff">&#34;CREATED&#34;</span>)
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(strings.<span style="color:#d2a8ff;font-weight:bold">Repeat</span>(<span style="color:#a5d6ff">&#34;-&#34;</span>, <span style="color:#a5d6ff">90</span>))
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">for</span> _, task <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#ff7b72">range</span> taskManager.Tasks {
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">if</span> !showAll <span style="color:#ff7b72;font-weight:bold">&amp;&amp;</span> task.Completed {
+</span></span><span style="display:flex;"><span>			<span style="color:#ff7b72">continue</span>
+</span></span><span style="display:flex;"><span>		}
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		status <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#a5d6ff">&#34;PENDING&#34;</span>
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">if</span> task.Completed {
+</span></span><span style="display:flex;"><span>			status = <span style="color:#a5d6ff">&#34;DONE&#34;</span>
+</span></span><span style="display:flex;"><span>		}
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;%-4d %-10s %-50s %-10s %s\n&#34;</span>, 
+</span></span><span style="display:flex;"><span>			task.ID, 
+</span></span><span style="display:flex;"><span>			status, 
+</span></span><span style="display:flex;"><span>			<span style="color:#d2a8ff;font-weight:bold">truncate</span>(task.Description, <span style="color:#a5d6ff">50</span>),
+</span></span><span style="display:flex;"><span>			strings.<span style="color:#d2a8ff;font-weight:bold">ToUpper</span>(task.Priority),
+</span></span><span style="display:flex;"><span>			task.CreatedAt.<span style="color:#d2a8ff;font-weight:bold">Format</span>(<span style="color:#a5d6ff">&#34;2006-01-02&#34;</span>))
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">completeTask</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>	id, err <span style="color:#ff7b72;font-weight:bold">:=</span> strconv.<span style="color:#d2a8ff;font-weight:bold">Atoi</span>(args[<span style="color:#a5d6ff">0</span>])
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Invalid task ID: %s\n&#34;</span>, args[<span style="color:#a5d6ff">0</span>])
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">for</span> i <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#ff7b72">range</span> taskManager.Tasks {
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">if</span> taskManager.Tasks[i].ID <span style="color:#ff7b72;font-weight:bold">==</span> id {
+</span></span><span style="display:flex;"><span>			<span style="color:#ff7b72">if</span> taskManager.Tasks[i].Completed {
+</span></span><span style="display:flex;"><span>				fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Task #%d is already completed\n&#34;</span>, id)
+</span></span><span style="display:flex;"><span>				<span style="color:#ff7b72">return</span>
+</span></span><span style="display:flex;"><span>			}
+</span></span><span style="display:flex;"><span>			
+</span></span><span style="display:flex;"><span>			now <span style="color:#ff7b72;font-weight:bold">:=</span> time.<span style="color:#d2a8ff;font-weight:bold">Now</span>()
+</span></span><span style="display:flex;"><span>			taskManager.Tasks[i].Completed = <span style="color:#79c0ff">true</span>
+</span></span><span style="display:flex;"><span>			taskManager.Tasks[i].CompletedAt = <span style="color:#ff7b72;font-weight:bold">&amp;</span>now
+</span></span><span style="display:flex;"><span>			
+</span></span><span style="display:flex;"><span>			fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Completed task #%d: %s\n&#34;</span>, id, taskManager.Tasks[i].Description)
+</span></span><span style="display:flex;"><span>			<span style="color:#ff7b72">return</span>
+</span></span><span style="display:flex;"><span>		}
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Task #%d not found\n&#34;</span>, id)
+</span></span><span style="display:flex;"><span>	os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">deleteTask</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) {
+</span></span><span style="display:flex;"><span>	id, err <span style="color:#ff7b72;font-weight:bold">:=</span> strconv.<span style="color:#d2a8ff;font-weight:bold">Atoi</span>(args[<span style="color:#a5d6ff">0</span>])
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Invalid task ID: %s\n&#34;</span>, args[<span style="color:#a5d6ff">0</span>])
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">for</span> i, task <span style="color:#ff7b72;font-weight:bold">:=</span> <span style="color:#ff7b72">range</span> taskManager.Tasks {
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">if</span> task.ID <span style="color:#ff7b72;font-weight:bold">==</span> id {
+</span></span><span style="display:flex;"><span>			<span style="color:#8b949e;font-style:italic">// Remove task from slice</span>
+</span></span><span style="display:flex;"><span>			taskManager.Tasks = append(taskManager.Tasks[:i], taskManager.Tasks[i<span style="color:#ff7b72;font-weight:bold">+</span><span style="color:#a5d6ff">1</span>:]<span style="color:#ff7b72;font-weight:bold">...</span>)
+</span></span><span style="display:flex;"><span>			fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Deleted task #%d: %s\n&#34;</span>, id, task.Description)
+</span></span><span style="display:flex;"><span>			<span style="color:#ff7b72">return</span>
+</span></span><span style="display:flex;"><span>		}
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Task #%d not found\n&#34;</span>, id)
+</span></span><span style="display:flex;"><span>	os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">truncate</span>(s <span style="color:#ff7b72">string</span>, max <span style="color:#ff7b72">int</span>) <span style="color:#ff7b72">string</span> {
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> len(s) <span style="color:#ff7b72;font-weight:bold">&lt;=</span> max {
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span> s
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">return</span> s[:max<span style="color:#ff7b72;font-weight:bold">-</span><span style="color:#a5d6ff">3</span>] <span style="color:#ff7b72;font-weight:bold">+</span> <span style="color:#a5d6ff">&#34;...&#34;</span>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">main</span>() {
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> rootCmd.<span style="color:#d2a8ff;font-weight:bold">Execute</span>(); err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(err)
+</span></span><span style="display:flex;"><span>		os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<h2 id="build-and-test-instructions">Build and Test Instructions</h2>
+<ol>
+<li>
+<p><strong>Create the project</strong>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>mkdir taskman</code></pre><pre data-prefix="$"><code>cd taskman</code></pre><pre data-prefix="$"><code>go mod init taskman</code></pre><pre data-prefix="$"><code>go get github.com/spf13/cobra@latest</code></pre><pre data-prefix="$"><code>go get github.com/spf13/viper@latest</code></pre></div></p>
+</li>
+<li>
+<p><strong>Save the code</strong> above as <code>main.go</code></p>
+</li>
+<li>
+<p><strong>Build the application</strong>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go build -o taskman</code></pre></div></p>
+</li>
+<li>
+<p><strong>Test basic functionality</strong>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>./taskman add &#34;Write project documentation&#34; --priority high</code></pre><pre><code>Added task #1: Write project documentation [high]</code></pre><pre data-prefix="$"><code>./taskman add &#34;Review pull requests&#34; -p medium</code></pre><pre><code>Added task #2: Review pull requests [medium]</code></pre><pre data-prefix="$"><code>./taskman add &#34;Update dependencies&#34;</code></pre><pre><code>Added task #3: Update dependencies [medium]</code></pre></div></p>
+</li>
+<li>
+<p><strong>List tasks</strong>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>./taskman list</code></pre><pre><code>ID   STATUS     DESCRIPTION                                        PRIORITY   CREATED</code></pre><pre><code>------------------------------------------------------------------------------------------</code></pre><pre><code>1    PENDING    Write project documentation                        HIGH       2024-01-15</code></pre><pre><code>2    PENDING    Review pull requests                               MEDIUM     2024-01-15</code></pre><pre><code>3    PENDING    Update dependencies                                MEDIUM     2024-01-15</code></pre></div></p>
+</li>
+<li>
+<p><strong>Complete and delete tasks</strong>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>./taskman complete 1</code></pre><pre><code>Completed task #1: Write project documentation</code></pre><pre data-prefix="$"><code>./taskman list --all</code></pre><pre><code>ID   STATUS     DESCRIPTION                                        PRIORITY   CREATED</code></pre><pre><code>------------------------------------------------------------------------------------------</code></pre><pre><code>1    DONE       Write project documentation                        HIGH       2024-01-15</code></pre><pre><code>2    PENDING    Review pull requests                               MEDIUM     2024-01-15</code></pre><pre><code>3    PENDING    Update dependencies                                MEDIUM     2024-01-15</code></pre><pre data-prefix="$"><code>./taskman delete 3</code></pre><pre><code>Deleted task #3: Update dependencies</code></pre></div></p>
+</li>
+<li>
+<p><strong>Check help for subcommands</strong>:
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>./taskman --help</code></pre><pre><code>taskman is a CLI task manager that helps you organize your work.</code></pre><pre><code>Store tasks locally with priorities, mark them complete, and keep</code></pre><pre><code>track of your productivity over time.</code></pre><pre><code>Usage:</code></pre><pre><code>taskman [command]</code></pre><pre><code>Available Commands:</code></pre><pre><code>add         Add a new task</code></pre><pre><code>complete    Mark a task as completed</code></pre><pre><code>delete      Delete a task</code></pre><pre><code>help        Help about any command</code></pre><pre><code>list        List all tasks</code></pre><pre><code>Flags:</code></pre><pre><code>--file string   task file (default is $HOME/.taskman.json)</code></pre><pre><code>-h, --help          help for taskman</code></pre><pre data-prefix="$"><code>./taskman add --help</code></pre><pre><code>Add a new task with description and optional priority (high, medium, low)</code></pre><pre><code>Usage:</code></pre><pre><code>taskman add [description] [flags]</code></pre><pre><code>Flags:</code></pre><pre><code>-h, --help               help for add</code></pre><pre><code>-p, --priority string    task priority (high, medium, low) (default &#34;medium&#34;)</code></pre></div></p>
+</li>
+</ol>
+<h2 id="key-learning-points">Key Learning Points</h2>
+<h3 id="1-subcommand-architecture">1. Subcommand Architecture</h3>
+<p>Cobra supports hierarchical commands:</p>
+<ul>
+<li>Each subcommand is a separate <code>cobra.Command</code> struct</li>
+<li>Use <code>rootCmd.AddCommand()</code> to register subcommands</li>
+<li>Each subcommand can have its own flags, validation, and logic</li>
+</ul>
+<h3 id="2-persistent-vs-local-flags">2. Persistent vs Local Flags</h3>
+<ul>
+<li><strong>Persistent flags</strong> (<code>PersistentFlags()</code>) are available to the command and all subcommands</li>
+<li><strong>Local flags</strong> (<code>Flags()</code>) are only available to the specific command</li>
+<li>Useful for shared options like <code>--file</code> that apply globally</li>
+</ul>
+<h3 id="3-pre-and-post-run-hooks">3. Pre and Post Run Hooks</h3>
+<ul>
+<li><code>PersistentPreRun</code> executes before any command runs</li>
+<li><code>PersistentPostRun</code> executes after any command completes</li>
+<li>Perfect for setup/teardown operations like loading/saving data</li>
+</ul>
+<h3 id="4-configuration-management">4. Configuration Management</h3>
+<p>Viper integration provides:</p>
+<ul>
+<li>Configuration file support (YAML, JSON, TOML)</li>
+<li>Environment variable binding</li>
+<li>Default value management</li>
+<li>Hierarchical configuration resolution</li>
+</ul>
+<h3 id="5-data-persistence">5. Data Persistence</h3>
+<p>The example demonstrates:</p>
+<ul>
+<li>JSON serialization for simple data storage</li>
+<li>File-based persistence for local applications</li>
+<li>Error handling for file operations</li>
+</ul>
+<h3 id="6-input-validation">6. Input Validation</h3>
+<p>Custom validation includes:</p>
+<ul>
+<li>Argument count validation with <code>cobra.ExactArgs()</code></li>
+<li>Custom business logic validation (priority values)</li>
+<li>Type conversion with error handling</li>
+</ul>
+<h2 id="extending-the-example">Extending the Example</h2>
+<p>Try these enhancements:</p>
+<ol>
+<li><strong>Add due dates</strong>: Extend tasks with deadline support</li>
+<li><strong>Add categories</strong>: Organize tasks by project or context</li>
+<li><strong>Add search</strong>: Find tasks by keyword or priority</li>
+<li><strong>Add statistics</strong>: Show productivity metrics and summaries</li>
+<li><strong>Add import/export</strong>: Support CSV or other formats</li>
+</ol>
+<h2 id="next-steps">Next Steps</h2>
+<ul>
+<li><strong>Learn about advanced output</strong>: Check out the <a href="../03-api-inspector/index.html">API Inspector CLI</a> example</li>
+<li><strong>Explore configuration</strong>: Read the <a href="../../tutorials/12-factor-app/index.html">12-Factor App</a> tutorial</li>
+<li><strong>Master subcommands</strong>: See <a href="../../how-to-guides/working-with-commands/index.html">Working with Commands</a></li>
+</ul>
+<p>This example shows how Cobra scales from simple tools to complex applications. With subcommands, persistence, and configuration, you can build sophisticated CLI applications that users love!</p>
+
+            </article>
+        </div>
+    </div> 
+
+    <div class="drawer-side">
+        <label for="doc-drawer" class="drawer-overlay"></label> 
+        <aside class="bg-base-200 w-72 min-w-[18rem] max-w-[18rem] flex-none min-h-full p-4 overflow-x-hidden overflow-y-auto">
+            <h2 class="text-xl font-bold mb-4 p-2">Documentation</h2>
+
+<ul class="menu w-full overflow-x-hidden">
+    
+    
+
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Tutorials</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/getting-started/index.html">Getting Started with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/first-cli/index.html">My First CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/12-factor-app/index.html">Building a 12-Factor App with Viper Integration</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/customizing-cli/index.html">Customizing Your CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">How-To Guides</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/shell-completion/index.html">Shell Completion</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-commands/index.html">Working with Commands</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/clis-for-llms/index.html">Generate LLM‑Ready CLI Docs with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-flags/index.html">Working with Flags</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/context-and-tracing/index.html">Context &amp; Tracing Support</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Explanations</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/philosophy/index.html">Philosophy of Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/enterprise-guide/index.html">Enterprise Guide to Cobra</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Learning Resources</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/creators-corner/index.html">The Creator&#39;s Corner</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/learning-journey/index.html">The Cobra &amp; Viper Journey</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/books-and-references/index.html">Books &amp; References</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/community-knowledge/index.html">Community Knowledge Base</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details open>
+                <summary class="w-full break-words whitespace-normal">Examples</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../01-text-formatter/index.html">Text Formatter CLI</a>
+                        </li>
+                    
+                        <li class="active">
+                            <a class="w-full whitespace-normal break-words" href="index.html">Task Manager CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../03-api-inspector/index.html">API Inspector CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+</ul>
+        </aside>
+    </div>
+</div>
+
+  </main>
+  <footer class="footer p-10 bg-base-200 text-base-content items-start grid grid-cols-1 md:grid-cols-3 gap-8">
+    <nav>
+  <h6 class="footer-title">Docs</h6> 
+  <a href="../../tutorials/getting-started/index.html" class="link link-hover">Getting Started</a>
+  <a href="../../how-to-guides/index.html" class="link link-hover">How-To Guides</a>
+  <a href="https://pkg.go.dev/github.com/spf13/cobra" class="link link-hover" target="_blank">Reference</a>
+  <a href="../../explanations/index.html" class="link link-hover">Explanations</a>
+</nav> 
+<nav>
+  <h6 class="footer-title">Community</h6> 
+  <a href="https://github.com/spf13/cobra" class="link link-hover" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/spf13/cobra/discussions" class="link link-hover" target="_blank" rel="noopener">Discussions</a>
+  <a href="https://github.com/spf13/cobra/issues" class="link link-hover" target="_blank" rel="noopener">Issue Tracker</a>
+</nav> 
+<aside>
+  <p>Copyright © 2025 The Cobra Authors.</p>
+  <p>Released under the <a href="https://www.apache.org/licenses/LICENSE-2.0" class="link link-hover" target="_blank" rel="noopener">Apache 2.0 License</a>.</p>
+  <p>Enterprise-ready • Production-tested</p>
+</aside>
+
+  </footer>
+</body>
+</html>

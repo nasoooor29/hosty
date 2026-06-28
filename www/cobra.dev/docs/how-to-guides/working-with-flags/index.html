@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en-us" data-theme="winter">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Working with Flags | Cobra: A Commander for Modern CLI Apps</title>
+
+
+
+
+
+  
+    
+      <link rel="stylesheet" href="../../../css/main.a036e6954f0228dce8c3380d73f8019b39ec8d9a181d731d8da966f04fb0ff3c.css" integrity="sha256-oDbmlU8CKNzowzgNc/gBmznsjZoYHXMdjalm8E&#43;w/zw=" crossorigin="anonymous">
+    
+  
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  const themeController = document.querySelector('.theme-controller');
+  const htmlElement = document.documentElement;
+  
+  if (themeController) {
+    
+    const savedTheme = localStorage.getItem('theme') || 'winter';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    
+    
+    themeController.checked = savedTheme === 'night';
+    
+    
+    themeController.addEventListener('change', function() {
+      const newTheme = this.checked ? 'night' : 'winter';
+      htmlElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    });
+  }
+});
+</script>
+    
+<meta name="description" content="Practical patterns for defining, binding, validating, persisting, and documenting Cobra flags—with the why and when, not just the how.">
+
+<meta property="og:title" content="Working with Flags">
+<meta property="og:description" content="Practical patterns for defining, binding, validating, persisting, and documenting Cobra flags—with the why and when, not just the how.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cobra.dev/docs/how-to-guides/working-with-flags/">
+
+</head>
+<body class="min-h-screen flex flex-col">
+  <header>
+    <div class="navbar fixed top-0 left-0 right-0 z-50 w-full bg-base-100 border-b border-base-300">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+      </div>
+      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z- p-2 shadow bg-base-100 rounded-box w-52">
+        
+          <li><a href="../../index.html">Documentation</a></li>
+        
+          <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+          <li><a href="../../../blog/index.html">Blog</a></li>
+        
+          <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+          <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      </ul>
+    </div>
+    <a href="../../../index.html" class="btn btn-ghost text-xl">
+      <img src="../../../images/logos/cobra-mascot.png" 
+           alt="Cobra Mascot" 
+           class="h-8 w-auto" />
+      <span class="ml-2">Cobra</span>
+    </a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+        <li><a href="../../index.html">Documentation</a></li>
+        
+      
+        
+        <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+      
+        
+        <li><a href="../../../blog/index.html">Blog</a></li>
+        
+      
+        
+      
+        
+      
+    </ul>
+  </div>
+  <div class="navbar-end hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+      
+        
+      
+        
+      
+        
+        <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+      
+        
+        <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      
+    </ul>
+    <div class="ml-4">
+      <label class="swap swap-rotate">
+  <input type="checkbox" class="theme-controller" value="night" aria-label="Toggle theme">
+  
+  
+  <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/>
+  </svg>
+  
+  
+  <svg class="swap-on h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z"/>
+  </svg>
+</label>
+    </div>
+  </div>
+</div>
+  </header>
+  <main class="flex-grow pt-16">
+    
+<div class="drawer lg:drawer-open min-h-screen">
+    <input id="doc-drawer" type="checkbox" class="drawer-toggle" />
+    
+    <div class="drawer-content">
+        <label for="doc-drawer" class="btn btn-square btn-ghost lg:hidden fixed top-4 right-4 z-50">
+            <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </label>
+        
+        <div class="container mx-auto p-4 lg:p-8">
+            <article class="prose max-w-none">
+                
+                
+                <h1 id="working-with-flags">Working with Flags</h1>
+<p>You’ve got commands; now make them configurable. Flags turn one-off demos into useful tools. This guide shows the everyday moves for flags in Cobra (pflag), with clear guidance on why and when to use each pattern.</p>
+<p>We’ll cover:</p>
+<ul>
+<li>Add local and persistent flags</li>
+<li>Use shorthands and sensible defaults</li>
+<li>Read values (bind to vars vs. read on demand)</li>
+<li>Make flags required, validate, and cross‑check</li>
+<li>Hide or deprecate flags without breaking users</li>
+<li>Optional: wire flags to environment/config with Viper</li>
+</ul>
+<p>Prerequisites:</p>
+<ul>
+<li>Go 1.20+</li>
+<li>A Cobra project (created with <code>cobra-cli init</code>)</li>
+</ul>
+<p>If you need one:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>mkdir flagsapp &amp;&amp; cd flagsapp</code></pre><pre data-prefix="$"><code>go mod init example.com/flagsapp</code></pre><pre data-prefix="$"><code>go install github.com/spf13/cobra-cli@latest</code></pre><pre data-prefix="$"><code>cobra-cli init</code></pre></div>
+<p>Your tree will look like:</p>
+<ul>
+<li>main.go</li>
+<li>cmd/
+<ul>
+<li>root.go</li>
+</ul>
+</li>
+</ul>
+<h2 id="add-a-local-flag">Add a Local Flag</h2>
+<p>Local flags live on a single command and do not inherit to children.</p>
+<p>Example: add <code>--port</code> to <code>serve</code>.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/serve.go</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> cmd
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/cobra&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> serveCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use:   <span style="color:#a5d6ff">&#34;serve&#34;</span>,
+</span></span><span style="display:flex;"><span>	Short: <span style="color:#a5d6ff">&#34;Run the HTTP server&#34;</span>,
+</span></span><span style="display:flex;"><span>	RunE: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>		port, err <span style="color:#ff7b72;font-weight:bold">:=</span> cmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">GetInt</span>(<span style="color:#a5d6ff">&#34;port&#34;</span>)
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> { <span style="color:#ff7b72">return</span> err }
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Serving on :%d\n&#34;</span>, port)
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>	},
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Local flag: only applies to `serve`.</span>
+</span></span><span style="display:flex;"><span>	serveCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">Int</span>(<span style="color:#a5d6ff">&#34;port&#34;</span>, <span style="color:#a5d6ff">8080</span>, <span style="color:#a5d6ff">&#34;port to listen on&#34;</span>)
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(serveCmd)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p>Try it:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go run . serve</code></pre><pre><code>Serving on :8080</code></pre><pre data-prefix="$"><code>go run . serve --port 9090</code></pre><pre><code>Serving on :9090</code></pre></div>
+<p>Why: keep flags close to the command that owns the behavior.</p>
+<p>When: most flags are local by default.</p>
+<h2 id="add-a-persistent-flag">Add a Persistent Flag</h2>
+<p>Persistent flags live on a parent and are available to all descendants (unless shadowed).</p>
+<p>Example: a global <code>--verbose</code>.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/root.go (excerpt)</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> cmd
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;os&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/cobra&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> rootCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{Use: <span style="color:#a5d6ff">&#34;flagsapp&#34;</span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">Execute</span>() { <span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> rootCmd.<span style="color:#d2a8ff;font-weight:bold">Execute</span>(); err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> { os.<span style="color:#d2a8ff;font-weight:bold">Exit</span>(<span style="color:#a5d6ff">1</span>) } }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Persistent: visible on root and all subcommands.</span>
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">Bool</span>(<span style="color:#a5d6ff">&#34;verbose&#34;</span>, <span style="color:#79c0ff">false</span>, <span style="color:#a5d6ff">&#34;enable verbose output&#34;</span>)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p>Read it anywhere via <code>cmd.Flags().GetBool(&quot;verbose&quot;)</code> inside the command’s <code>RunE</code>.</p>
+<p>Why: keep cross‑cutting settings (e.g., output, config path) in one place.</p>
+<p>When: use persistent flags sparingly—only for truly global concerns.</p>
+<h2 id="shorthand-flags--p">Shorthand Flags (-p)</h2>
+<p>Most flag helpers have a <code>P</code> variant to add a one‑letter shorthand.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/serve.go (shorthand)</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>	serveCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">IntP</span>(<span style="color:#a5d6ff">&#34;port&#34;</span>, <span style="color:#a5d6ff">&#34;p&#34;</span>, <span style="color:#a5d6ff">8080</span>, <span style="color:#a5d6ff">&#34;port to listen on&#34;</span>)
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(serveCmd)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p>Usage:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go run . serve -p 9000</code></pre></div>
+<p>Notes:</p>
+<ul>
+<li>Avoid collisions across siblings; reserve <code>-h</code> for help.</li>
+<li>For booleans, <code>-v</code> toggles true; use <code>-v=false</code> to turn off explicitly.</li>
+</ul>
+<h2 id="bind-to-variables-vs-read-on-demand">Bind to Variables vs. Read on Demand</h2>
+<p>Two common styles:</p>
+<ul>
+<li>Read on demand in <code>RunE</code> (simple, keeps scope tight).</li>
+<li>Bind to a package variable (handy when multiple functions need the value).</li>
+</ul>
+<p>Binding example:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/serve.go (bind var)</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> cmd
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/cobra&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> (
+</span></span><span style="display:flex;"><span>	port    <span style="color:#ff7b72">int</span>
+</span></span><span style="display:flex;"><span>	verbose <span style="color:#ff7b72">bool</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> serveCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use: <span style="color:#a5d6ff">&#34;serve&#34;</span>,
+</span></span><span style="display:flex;"><span>	RunE: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">if</span> verbose {
+</span></span><span style="display:flex;"><span>			<span style="color:#8b949e;font-style:italic">// tweak logging</span>
+</span></span><span style="display:flex;"><span>		}
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Serving on :%d\n&#34;</span>, port)
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>	},
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>	serveCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">IntVarP</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>port, <span style="color:#a5d6ff">&#34;port&#34;</span>, <span style="color:#a5d6ff">&#34;p&#34;</span>, <span style="color:#a5d6ff">8080</span>, <span style="color:#a5d6ff">&#34;port to listen on&#34;</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Inherit persistent verbose from root onto this var</span>
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">BoolVarP</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>verbose, <span style="color:#a5d6ff">&#34;verbose&#34;</span>, <span style="color:#a5d6ff">&#34;v&#34;</span>, <span style="color:#79c0ff">false</span>, <span style="color:#a5d6ff">&#34;enable verbose output&#34;</span>)
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(serveCmd)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p>Why: binding is convenient for shared access; reading is great for small, local commands.</p>
+<h2 id="common-flag-types-youll-use">Common Flag Types You’ll Use</h2>
+<ul>
+<li>String: <code>String</code>, <code>StringP</code>, <code>StringVar</code></li>
+<li>Int: <code>Int</code>, <code>IntP</code>, <code>IntVar</code></li>
+<li>Bool: <code>Bool</code>, <code>BoolP</code>, <code>BoolVar</code></li>
+<li>Duration: <code>Duration</code>, parses <code>300ms</code>, <code>5s</code>, <code>1m</code></li>
+<li>StringSlice / StringArray: multiple values (<code>--tag a --tag b</code>)</li>
+</ul>
+<p>Example slices:</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/build.go</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> cmd
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/cobra&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> tags []<span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> buildCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use: <span style="color:#a5d6ff">&#34;build&#34;</span>,
+</span></span><span style="display:flex;"><span>	RunE: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Tags: %v\n&#34;</span>, tags)
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>	},
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>	buildCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">StringSliceVar</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>tags, <span style="color:#a5d6ff">&#34;tag&#34;</span>, <span style="color:#79c0ff">nil</span>, <span style="color:#a5d6ff">&#34;add build tag (repeatable)&#34;</span>)
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(buildCmd)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p>Usage:</p>
+<div class="mockup-code my-4 not-prose"><pre data-prefix="$"><code>go run . build --tag ui --tag api</code></pre><pre><code>Tags: [ui api]</code></pre></div>
+<h2 id="make-a-flag-required">Make a Flag Required</h2>
+<p>Mark a flag required after it’s defined.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/login.go</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> cmd
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/cobra&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> user, pass <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> loginCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use:   <span style="color:#a5d6ff">&#34;login&#34;</span>,
+</span></span><span style="display:flex;"><span>	Short: <span style="color:#a5d6ff">&#34;Authenticate to the service&#34;</span>,
+</span></span><span style="display:flex;"><span>	RunE: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Println</span>(<span style="color:#a5d6ff">&#34;Logged in as&#34;</span>, user)
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>	},
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>	loginCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVar</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>user, <span style="color:#a5d6ff">&#34;username&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;username&#34;</span>)
+</span></span><span style="display:flex;"><span>	loginCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVar</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>pass, <span style="color:#a5d6ff">&#34;password&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;password&#34;</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> loginCmd.<span style="color:#d2a8ff;font-weight:bold">MarkFlagRequired</span>(<span style="color:#a5d6ff">&#34;username&#34;</span>); err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> { panic(err) }
+</span></span><span style="display:flex;"><span>	<span style="color:#ff7b72">if</span> err <span style="color:#ff7b72;font-weight:bold">:=</span> loginCmd.<span style="color:#d2a8ff;font-weight:bold">MarkFlagRequired</span>(<span style="color:#a5d6ff">&#34;password&#34;</span>); err <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#79c0ff">nil</span> { panic(err) }
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(loginCmd)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p>Behavior: Cobra prints a helpful error and usage when a required flag is missing.</p>
+<p>When: use for credentials or parameters with no sensible default.</p>
+<h2 id="validate-related-flags-prerune">Validate Related Flags (PreRunE)</h2>
+<p>Use <code>PreRunE</code> to check relationships: mutual exclusion, required-together, or value constraints.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/export.go</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> cmd
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/cobra&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> (
+</span></span><span style="display:flex;"><span>	outPath <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>	stdout  <span style="color:#ff7b72">bool</span>
+</span></span><span style="display:flex;"><span>	format  <span style="color:#ff7b72">string</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> exportCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use: <span style="color:#a5d6ff">&#34;export&#34;</span>,
+</span></span><span style="display:flex;"><span>	PreRunE: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>		<span style="color:#8b949e;font-style:italic">// Mutually exclusive: either --stdout or --out</span>
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">if</span> stdout <span style="color:#ff7b72;font-weight:bold">&amp;&amp;</span> outPath <span style="color:#ff7b72;font-weight:bold">!=</span> <span style="color:#a5d6ff">&#34;&#34;</span> {
+</span></span><span style="display:flex;"><span>			<span style="color:#ff7b72">return</span> fmt.<span style="color:#d2a8ff;font-weight:bold">Errorf</span>(<span style="color:#a5d6ff">&#34;--stdout and --out are mutually exclusive&#34;</span>)
+</span></span><span style="display:flex;"><span>		}
+</span></span><span style="display:flex;"><span>		<span style="color:#8b949e;font-style:italic">// Enum check</span>
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">switch</span> format {
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">case</span> <span style="color:#a5d6ff">&#34;json&#34;</span>, <span style="color:#a5d6ff">&#34;yaml&#34;</span>:
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">default</span>:
+</span></span><span style="display:flex;"><span>			<span style="color:#ff7b72">return</span> fmt.<span style="color:#d2a8ff;font-weight:bold">Errorf</span>(<span style="color:#a5d6ff">&#34;invalid --format: %s (want json|yaml)&#34;</span>, format)
+</span></span><span style="display:flex;"><span>		}
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>	},
+</span></span><span style="display:flex;"><span>	RunE: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>		<span style="color:#8b949e;font-style:italic">// ... do the work ...</span>
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>	},
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>	exportCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVar</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>outPath, <span style="color:#a5d6ff">&#34;out&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;write to file path&#34;</span>)
+</span></span><span style="display:flex;"><span>	exportCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">BoolVar</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>stdout, <span style="color:#a5d6ff">&#34;stdout&#34;</span>, <span style="color:#79c0ff">false</span>, <span style="color:#a5d6ff">&#34;write to stdout&#34;</span>)
+</span></span><span style="display:flex;"><span>	exportCmd.<span style="color:#d2a8ff;font-weight:bold">Flags</span>().<span style="color:#d2a8ff;font-weight:bold">StringVar</span>(<span style="color:#ff7b72;font-weight:bold">&amp;</span>format, <span style="color:#a5d6ff">&#34;format&#34;</span>, <span style="color:#a5d6ff">&#34;json&#34;</span>, <span style="color:#a5d6ff">&#34;output format (json|yaml)&#34;</span>)
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(exportCmd)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p>Why: keep parsing/validation separate from execution logic.</p>
+<h2 id="hide-or-deprecate-flags">Hide or Deprecate Flags</h2>
+<p>Clean up without breaking scripts.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/root.go (hide/deprecate)</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;config&#34;</span>, <span style="color:#a5d6ff">&#34;&#34;</span>, <span style="color:#a5d6ff">&#34;config file path&#34;</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Hide a flag from help (still works if used)</span>
+</span></span><span style="display:flex;"><span>	_ = rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">MarkHidden</span>(<span style="color:#a5d6ff">&#34;config&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">String</span>(<span style="color:#a5d6ff">&#34;colour&#34;</span>, <span style="color:#a5d6ff">&#34;auto&#34;</span>, <span style="color:#a5d6ff">&#34;use British spelling&#34;</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Deprecate with a hint</span>
+</span></span><span style="display:flex;"><span>	_ = rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">MarkDeprecated</span>(<span style="color:#a5d6ff">&#34;colour&#34;</span>, <span style="color:#a5d6ff">&#34;use --color instead&#34;</span>)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<p>Tip: keep deprecated flags active for at least one minor release with clear messaging.</p>
+<h2 id="optional-wire-flags-to-environmentconfig-viper">Optional: Wire Flags to Environment/Config (Viper)</h2>
+<p>If you use Viper, bind flags so users can set values via env vars or config files. Precedence (highest first) is: flag, env var, config file, default.</p>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/root.go (viper)</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> cmd
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;strings&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/cobra&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/viper&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> rootCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{Use: <span style="color:#a5d6ff">&#34;flagsapp&#34;</span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() {
+</span></span><span style="display:flex;"><span>	rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">Int</span>(<span style="color:#a5d6ff">&#34;port&#34;</span>, <span style="color:#a5d6ff">8080</span>, <span style="color:#a5d6ff">&#34;port to listen on&#34;</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Bind flag to Viper key</span>
+</span></span><span style="display:flex;"><span>	_ = viper.<span style="color:#d2a8ff;font-weight:bold">BindPFlag</span>(<span style="color:#a5d6ff">&#34;port&#34;</span>, rootCmd.<span style="color:#d2a8ff;font-weight:bold">PersistentFlags</span>().<span style="color:#d2a8ff;font-weight:bold">Lookup</span>(<span style="color:#a5d6ff">&#34;port&#34;</span>))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#8b949e;font-style:italic">// Env: FLAGSAPP_PORT=9090</span>
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">SetEnvPrefix</span>(<span style="color:#a5d6ff">&#34;flagsapp&#34;</span>)
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">SetEnvKeyReplacer</span>(strings.<span style="color:#d2a8ff;font-weight:bold">NewReplacer</span>(<span style="color:#a5d6ff">&#34;-&#34;</span>, <span style="color:#a5d6ff">&#34;_&#34;</span>))
+</span></span><span style="display:flex;"><span>	viper.<span style="color:#d2a8ff;font-weight:bold">AutomaticEnv</span>()
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></code></pre></div>
+</div>
+<div class="my-4 not-prose w-full min-w-0">
+  <div class="flex justify-between items-center px-4 py-2 bg-base-300 rounded ">
+    <div class="flex items-center space-x-2">
+      
+      <div class="flex space-x-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+      </div>
+      <span class="text-sm font-medium">cmd/serve.go (viper use)</span></div>
+    <span class="text-xs bg-accent px-2 py-1 rounded text-accent-content">go</span></div>
+  <div class="bg-neutral text-neutral-content rounded font-mono text-sm overflow-x-auto max-w-full" style="background-color:#0d1117; width: 100%;"><pre class="p-4 m-0" style="max-width: 100%; overflow-x: auto; white-space: pre;"><code><div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#ff7b72">package</span> cmd
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">import</span> (
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/cobra&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a5d6ff">&#34;github.com/spf13/viper&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">var</span> serveCmd = <span style="color:#ff7b72;font-weight:bold">&amp;</span>cobra.Command{
+</span></span><span style="display:flex;"><span>	Use: <span style="color:#a5d6ff">&#34;serve&#34;</span>,
+</span></span><span style="display:flex;"><span>	RunE: <span style="color:#ff7b72">func</span>(cmd <span style="color:#ff7b72;font-weight:bold">*</span>cobra.Command, args []<span style="color:#ff7b72">string</span>) <span style="color:#ff7b72">error</span> {
+</span></span><span style="display:flex;"><span>		<span style="color:#8b949e;font-style:italic">// flag &gt; env &gt; config &gt; default</span>
+</span></span><span style="display:flex;"><span>		port <span style="color:#ff7b72;font-weight:bold">:=</span> viper.<span style="color:#d2a8ff;font-weight:bold">GetInt</span>(<span style="color:#a5d6ff">&#34;port&#34;</span>)
+</span></span><span style="display:flex;"><span>		fmt.<span style="color:#d2a8ff;font-weight:bold">Printf</span>(<span style="color:#a5d6ff">&#34;Serving on :%d\n&#34;</span>, port)
+</span></span><span style="display:flex;"><span>		<span style="color:#ff7b72">return</span> <span style="color:#79c0ff">nil</span>
+</span></span><span style="display:flex;"><span>	},
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ff7b72">func</span> <span style="color:#d2a8ff;font-weight:bold">init</span>() { rootCmd.<span style="color:#d2a8ff;font-weight:bold">AddCommand</span>(serveCmd) }</span></span></code></pre></div></code></pre></div>
+</div>
+<p>When: reach for Viper if you need env/config files and consistent precedence.</p>
+<h2 id="tips-and-gotchas">Tips and Gotchas</h2>
+<ul>
+<li>Flags() vs PersistentFlags(): use local by default; promote consciously.</li>
+<li>Don’t reuse shorthands across sibling commands unless behavior is identical.</li>
+<li>Name booleans positively (e.g., <code>--verbose</code>, not <code>--no-verbose</code>); allow <code>--verbose=false</code> when needed.</li>
+<li>Mark required flags in <code>init()</code> right after defining them.</li>
+<li>For complex parsing/validation, implement a custom <code>pflag.Value</code> type and use <code>Var</code>/<code>VarP</code>.</li>
+</ul>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Local flags configure a single command; persistent flags flow down the tree.</li>
+<li>Use shorthands judiciously and provide good defaults.</li>
+<li>Read flags in <code>RunE</code> or bind to vars—choose based on scope.</li>
+<li>Mark required flags and validate relationships in <code>PreRunE</code>.</li>
+<li>Hide/deprecate to evolve safely; bind to Viper when you need env/config support.</li>
+</ul>
+<p>Keep options clear, error messages kind, and defaults sensible—your users will thank you.</p>
+
+            </article>
+        </div>
+    </div> 
+
+    <div class="drawer-side">
+        <label for="doc-drawer" class="drawer-overlay"></label> 
+        <aside class="bg-base-200 w-72 min-w-[18rem] max-w-[18rem] flex-none min-h-full p-4 overflow-x-hidden overflow-y-auto">
+            <h2 class="text-xl font-bold mb-4 p-2">Documentation</h2>
+
+<ul class="menu w-full overflow-x-hidden">
+    
+    
+
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Tutorials</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/getting-started/index.html">Getting Started with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/first-cli/index.html">My First CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/12-factor-app/index.html">Building a 12-Factor App with Viper Integration</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/customizing-cli/index.html">Customizing Your CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details open>
+                <summary class="w-full break-words whitespace-normal">How-To Guides</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../shell-completion/index.html">Shell Completion</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../working-with-commands/index.html">Working with Commands</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../clis-for-llms/index.html">Generate LLM‑Ready CLI Docs with Cobra</a>
+                        </li>
+                    
+                        <li class="active">
+                            <a class="w-full whitespace-normal break-words" href="index.html">Working with Flags</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../context-and-tracing/index.html">Context &amp; Tracing Support</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Explanations</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/philosophy/index.html">Philosophy of Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/enterprise-guide/index.html">Enterprise Guide to Cobra</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Learning Resources</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/creators-corner/index.html">The Creator&#39;s Corner</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/learning-journey/index.html">The Cobra &amp; Viper Journey</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/books-and-references/index.html">Books &amp; References</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../learning-resources/community-knowledge/index.html">Community Knowledge Base</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Examples</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/01-text-formatter/index.html">Text Formatter CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/02-task-manager/index.html">Task Manager CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/03-api-inspector/index.html">API Inspector CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+</ul>
+        </aside>
+    </div>
+</div>
+
+  </main>
+  <footer class="footer p-10 bg-base-200 text-base-content items-start grid grid-cols-1 md:grid-cols-3 gap-8">
+    <nav>
+  <h6 class="footer-title">Docs</h6> 
+  <a href="../../tutorials/getting-started/index.html" class="link link-hover">Getting Started</a>
+  <a href="../index.html" class="link link-hover">How-To Guides</a>
+  <a href="https://pkg.go.dev/github.com/spf13/cobra" class="link link-hover" target="_blank">Reference</a>
+  <a href="../../explanations/index.html" class="link link-hover">Explanations</a>
+</nav> 
+<nav>
+  <h6 class="footer-title">Community</h6> 
+  <a href="https://github.com/spf13/cobra" class="link link-hover" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/spf13/cobra/discussions" class="link link-hover" target="_blank" rel="noopener">Discussions</a>
+  <a href="https://github.com/spf13/cobra/issues" class="link link-hover" target="_blank" rel="noopener">Issue Tracker</a>
+</nav> 
+<aside>
+  <p>Copyright © 2025 The Cobra Authors.</p>
+  <p>Released under the <a href="https://www.apache.org/licenses/LICENSE-2.0" class="link link-hover" target="_blank" rel="noopener">Apache 2.0 License</a>.</p>
+  <p>Enterprise-ready • Production-tested</p>
+</aside>
+
+  </footer>
+</body>
+</html>

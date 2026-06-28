@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en-us" data-theme="winter">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Knowledge Base | Cobra: A Commander for Modern CLI Apps</title>
+
+
+
+
+
+  
+    
+      <link rel="stylesheet" href="../../../css/main.a036e6954f0228dce8c3380d73f8019b39ec8d9a181d731d8da966f04fb0ff3c.css" integrity="sha256-oDbmlU8CKNzowzgNc/gBmznsjZoYHXMdjalm8E&#43;w/zw=" crossorigin="anonymous">
+    
+  
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  const themeController = document.querySelector('.theme-controller');
+  const htmlElement = document.documentElement;
+  
+  if (themeController) {
+    
+    const savedTheme = localStorage.getItem('theme') || 'winter';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    
+    
+    themeController.checked = savedTheme === 'night';
+    
+    
+    themeController.addEventListener('change', function() {
+      const newTheme = this.checked ? 'night' : 'winter';
+      htmlElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    });
+  }
+});
+</script>
+    
+<meta name="description" content="Real-world examples, Stack Overflow solutions, and battle-tested patterns from the Go community">
+
+<meta property="og:title" content="Community Knowledge Base">
+<meta property="og:description" content="Real-world examples, Stack Overflow solutions, and battle-tested patterns from the Go community">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cobra.dev/docs/learning-resources/community-knowledge/">
+
+</head>
+<body class="min-h-screen flex flex-col">
+  <header>
+    <div class="navbar fixed top-0 left-0 right-0 z-50 w-full bg-base-100 border-b border-base-300">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+      </div>
+      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z- p-2 shadow bg-base-100 rounded-box w-52">
+        
+          <li><a href="../../index.html">Documentation</a></li>
+        
+          <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+          <li><a href="../../../blog/index.html">Blog</a></li>
+        
+          <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+          <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      </ul>
+    </div>
+    <a href="../../../index.html" class="btn btn-ghost text-xl">
+      <img src="../../../images/logos/cobra-mascot.png" 
+           alt="Cobra Mascot" 
+           class="h-8 w-auto" />
+      <span class="ml-2">Cobra</span>
+    </a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+        <li><a href="../../index.html">Documentation</a></li>
+        
+      
+        
+        <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+      
+        
+        <li><a href="../../../blog/index.html">Blog</a></li>
+        
+      
+        
+      
+        
+      
+    </ul>
+  </div>
+  <div class="navbar-end hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+      
+        
+      
+        
+      
+        
+        <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+      
+        
+        <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      
+    </ul>
+    <div class="ml-4">
+      <label class="swap swap-rotate">
+  <input type="checkbox" class="theme-controller" value="night" aria-label="Toggle theme">
+  
+  
+  <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/>
+  </svg>
+  
+  
+  <svg class="swap-on h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z"/>
+  </svg>
+</label>
+    </div>
+  </div>
+</div>
+  </header>
+  <main class="flex-grow pt-16">
+    
+<div class="drawer lg:drawer-open min-h-screen">
+  <input id="doc-drawer" type="checkbox" class="drawer-toggle" />
+
+  <div class="drawer-content">
+    <label for="doc-drawer" class="btn btn-square btn-ghost lg:hidden fixed top-4 right-4 z-50">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+    </label>
+
+    <div class="container mx-auto p-4 lg:p-8">
+      <article class="prose max-w-none">
+        <h1>Community Knowledge Base</h1>
+        <h1 id="community-knowledge-base--real-world-examples">Community Knowledge Base &amp; Real-World Examples</h1>
+<p>Some of the most valuable learning comes from seeing how tools are used to solve real-world problems. The collective experience of the Go community, found in forums and open-source projects, provides a wealth of practical knowledge. This section highlights battle-tested solutions and excellent project examples that validate the best practices described in more formal tutorials.</p>
+<h2 id="practical-problem-solving-stack-overflow">Practical Problem-Solving (Stack Overflow)</h2>
+<p>Stack Overflow is an indispensable resource for targeted, practical solutions to common issues.</p>
+<h3 id="accessing-map-based-flags-with-viper">Accessing Map-based Flags with Viper</h3>
+<p>A frequent challenge involves parsing complex flag types. In one insightful <a href="https://stackoverflow.com/questions/62640135/cobra-viper-stringtostringvar-flag" target="_blank" rel="noopener noreferrer">thread</a>, a user asks how to access a <code>StringToStringVar</code> flag (e.g., <code>-i 'key=value,key2=value2'</code>) using Viper.</p>
+<p><strong>The Solution:</strong> The accepted answer provides a powerful debugging technique applicable to any Viper issue: use <code>viper.AllSettings()</code> to print Viper&rsquo;s entire internal state. This allows a developer to see exactly how their flags and configuration files have been parsed, immediately clarifying any discrepancies between expectation and reality.</p>
+<aside class="my-6 rounded-xl border border-info/30 bg-info/10 p-4 md:p-5 shadow-sm" role="note" aria-label="Note">
+  <div class="flex items-start gap-4">
+    <div class="mt-1 shrink-0 text-info">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-8 h-8 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="prose max-w-none">
+      <strong>Debugging Tip</strong>: <code>viper.AllSettings()</code> is your best friend when troubleshooting configuration issues. It shows you exactly what Viper sees internally.
+    </div>
+  </div>
+</aside>
+<h3 id="the-definitive-flag-vs-config-file-answer">The Definitive &ldquo;Flag vs. Config File&rdquo; Answer</h3>
+<p>A <a href="https://stackoverflow.com/questions/42793845/config-file-with-cobra-and-viper" target="_blank" rel="noopener noreferrer">thread titled &#34;Config file with cobra and viper&#34;</a> serves as a canonical example of the integration pitfall. The user&rsquo;s code attempts to retrieve a value directly from <code>cmd.Flag(&quot;bind&quot;).Value.String()</code> and finds it doesn&rsquo;t reflect the value from their config file.</p>
+<p><strong>The Solution:</strong> The top-voted answer is clear and definitive: &ldquo;when binding your flags with viper, use viper to retrieve them.&rdquo; It demonstrates with code that <code>cmd.Flag()</code> returns the flag&rsquo;s default, while <code>viper.GetString()</code> returns the correctly resolved value from the config file.</p>
+<p>This thread is a perfect, concise reinforcement of the core integration pattern discussed in <a href="../learning-journey/index.html#phase-3-mastering-the-integration-the-gotcha-section">The Learning Journey</a>.</p>
+<h2 id="community-discussions-reddit">Community Discussions (Reddit)</h2>
+<p>Discussions on platforms like Reddit&rsquo;s r/golang offer a window into the shared experiences and common questions of the developer community.</p>
+<h3 id="understanding-the-vipercobra-relationship">Understanding the Viper/Cobra Relationship</h3>
+<p>A <a href="https://www.reddit.com/r/golang/comments/5qwj8a/i_am_confused_about_the_difference_between/" target="_blank" rel="noopener noreferrer">thread titled &#34;I am confused about the difference between spf13/cobra and spf13/viper&#34;</a> from several years ago highlights that the distinction between the two libraries is a perennial question for newcomers.</p>
+<p><strong>Key Insight:</strong> Reviewing such discussions helps new users understand that their initial confusion is a common and valid part of the learning process. The community responses consistently emphasize the &ldquo;separation of concerns&rdquo; principle.</p>
+<h3 id="the-integration-struggle-in-the-wild">The Integration Struggle in the Wild</h3>
+<p>A more recent <a href="https://www.reddit.com/r/golang/comments/ku4qb9/getting_cobra_and_viper_to_play_along/" target="_blank" rel="noopener noreferrer">thread, &#34;Getting Cobra and Viper to play along,&#34;</a> shows a developer posting their code and encountering the exact problem where a value from their config file is not being read into the flag&rsquo;s variable.</p>
+<p><strong>The Solution:</strong> Discovered and shared in the comments, it&rsquo;s once again the realization that one must explicitly call <code>viper.GetString(&quot;user&quot;)</code> after initialization. This thread serves as another real-world case study of the most common &ldquo;gotcha&rdquo; and its solution.</p>
+<h2 id="open-source-examples--project-skeletons">Open Source Examples &amp; Project Skeletons</h2>
+<p>Studying well-structured projects is one of the fastest ways to learn best practices. These repositories serve as excellent templates and real-world examples.</p>
+<h3 id="go-viper-cobra-skeleton">go-viper-cobra-skeleton</h3>
+<p><strong>Repository:</strong> <a href="https://github.com/alexkappa/go-viper-cobra-skeleton" target="_blank" rel="noopener noreferrer">go-viper-cobra-skeleton</a></p>
+<p>This project provides boilerplate code that wires up Cobra, Viper, and a logging system into a clean starting structure. It is an excellent starting point for a new project because it demonstrates a well-thought-out layout.</p>
+<p><strong>Key Features:</strong></p>
+<ul>
+<li>Pre-configured Viper initialization</li>
+<li>Searches for a config.yaml file in multiple standard locations:
+<ul>
+<li>Current directory (<code>./</code>)</li>
+<li>System-wide path (<code>/etc/{APP_NAME}/</code>)</li>
+<li>User&rsquo;s home directory (<code>$HOME/.{APP_NAME}/</code>)</li>
+</ul>
+</li>
+<li>Robust pattern for distributable CLI tools</li>
+</ul>
+<aside class="my-6 rounded-xl border border-info/30 bg-info/10 p-4 md:p-5 shadow-sm" role="note" aria-label="Note">
+  <div class="flex items-start gap-4">
+    <div class="mt-1 shrink-0 text-info">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-8 h-8 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="prose max-w-none">
+      <strong>Best Practice</strong>: This multi-location config search pattern is essential for CLI tools that need to work across different deployment scenarios.
+    </div>
+  </div>
+</aside>
+<h3 id="toolbox-cli-example">toolbox-cli-example</h3>
+<p><strong>Repository:</strong> <a href="https://github.com/cloudnativeskunkworks/toolbox-cli-example" target="_blank" rel="noopener noreferrer">toolbox-cli-example</a></p>
+<p>This repository is the official companion code for the highly-recommended <a href="https://www.youtube.com/watch?v=pp7IavlLovo" target="_blank" rel="noopener noreferrer">&#34;Amazing Golang configuration with Viper&#34;</a> video tutorial. It allows developers to see a complete, functional implementation of the concepts taught in the video, providing a practical reference to complement the visual learning experience.</p>
+<p><strong>What You&rsquo;ll Learn:</strong></p>
+<ul>
+<li>Complete Cobra and Viper integration patterns</li>
+<li>Configuration file handling</li>
+<li>Environment variable management</li>
+<li>Flag binding best practices</li>
+</ul>
+<h3 id="hoarder-microservice">hoarder Microservice</h3>
+<p><strong>Article Reference:</strong> <a href="https://blog.gopheracademy.com/advent-2017/introduction-to-cli-development-with-cobra/" target="_blank" rel="noopener noreferrer">&#34;Writing Better CLIs One Snake at a Time&#34;</a></p>
+<p>This article uses a real-world microservice named <code>hoarder</code> as its primary example. The project demonstrates a more advanced architectural pattern, where all command-related code is organized into a dedicated <code>commands</code> package.</p>
+<p><strong>Advanced Patterns Demonstrated:</strong></p>
+<ul>
+<li>Use of the <code>PersistentPreRun</code> hook to parse an optional configuration file</li>
+<li>Structured approach to organizing larger, more complex applications</li>
+<li>Integration of logging, configuration, and command handling</li>
+</ul>
+<aside class="my-6 rounded-xl border border-info/30 bg-info/10 p-4 md:p-5 shadow-sm" role="note" aria-label="Note">
+  <div class="flex items-start gap-4">
+    <div class="mt-1 shrink-0 text-info">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-8 h-8 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="prose max-w-none">
+      <strong>Architecture Pattern</strong>: The dedicated <code>commands</code> package approach scales well for larger applications and provides clear separation between CLI logic and business logic.
+    </div>
+  </div>
+</aside>
+<h2 id="battle-tested-patterns-from-the-wild">Battle-Tested Patterns from the Wild</h2>
+<h3 id="configuration-search-hierarchy">Configuration Search Hierarchy</h3>
+<p>Real-world applications implement sophisticated configuration search patterns:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#75715e">// Common pattern seen in production apps</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">viper</span>.<span style="color:#a6e22e">AddConfigPath</span>(<span style="color:#e6db74">&#34;/etc/appname/&#34;</span>)      <span style="color:#75715e">// System-wide</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">viper</span>.<span style="color:#a6e22e">AddConfigPath</span>(<span style="color:#e6db74">&#34;$HOME/.appname&#34;</span>)     <span style="color:#75715e">// User-specific</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">viper</span>.<span style="color:#a6e22e">AddConfigPath</span>(<span style="color:#e6db74">&#34;.&#34;</span>)                  <span style="color:#75715e">// Local directory</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">viper</span>.<span style="color:#a6e22e">SetConfigName</span>(<span style="color:#e6db74">&#34;config&#34;</span>)
+</span></span></code></pre></div><h3 id="environment-variable-prefixing">Environment Variable Prefixing</h3>
+<p>Production applications consistently use prefixed environment variables:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#a6e22e">viper</span>.<span style="color:#a6e22e">SetEnvPrefix</span>(<span style="color:#e6db74">&#34;MYAPP&#34;</span>)  <span style="color:#75715e">// MYAPP_DEBUG, MYAPP_PORT, etc.</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">viper</span>.<span style="color:#a6e22e">AutomaticEnv</span>()
+</span></span></code></pre></div><h3 id="flag-binding-best-practices">Flag Binding Best Practices</h3>
+<p>The community has converged on this pattern for flag binding:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#75715e">// In init()</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">rootCmd</span>.<span style="color:#a6e22e">PersistentFlags</span>().<span style="color:#a6e22e">StringVar</span>(<span style="color:#f92672">&amp;</span><span style="color:#a6e22e">cfgFile</span>, <span style="color:#e6db74">&#34;config&#34;</span>, <span style="color:#e6db74">&#34;&#34;</span>, <span style="color:#e6db74">&#34;config file&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">viper</span>.<span style="color:#a6e22e">BindPFlag</span>(<span style="color:#e6db74">&#34;config&#34;</span>, <span style="color:#a6e22e">rootCmd</span>.<span style="color:#a6e22e">PersistentFlags</span>().<span style="color:#a6e22e">Lookup</span>(<span style="color:#e6db74">&#34;config&#34;</span>))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// In command execution</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">configValue</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">viper</span>.<span style="color:#a6e22e">GetString</span>(<span style="color:#e6db74">&#34;config&#34;</span>)  <span style="color:#75715e">// Always use Viper getters</span>
+</span></span></code></pre></div><h2 id="community-driven-solutions">Community-Driven Solutions</h2>
+<h3 id="debugging-configuration-issues">Debugging Configuration Issues</h3>
+<p>The community has developed several debugging strategies:</p>
+<ol>
+<li><strong>Use <code>viper.AllSettings()</code></strong> to see the complete configuration state</li>
+<li><strong>Check precedence order</strong> with explicit logging of each source</li>
+<li><strong>Validate flag binding</strong> by checking <code>viper.GetString()</code> vs flag variables</li>
+</ol>
+<h3 id="testing-cli-applications">Testing CLI Applications</h3>
+<p>Common patterns for testing Cobra/Viper applications:</p>
+<ol>
+<li><strong>Mock configuration sources</strong> for unit tests</li>
+<li><strong>Use <code>viper.Reset()</code></strong> to clean state between tests</li>
+<li><strong>Test with different configuration precedence scenarios</strong></li>
+</ol>
+<h2 id="contributing-back-to-the-community">Contributing Back to the Community</h2>
+<h3 id="how-to-help-others">How to Help Others</h3>
+<ol>
+<li><strong>Share your working examples</strong> on GitHub with clear documentation</li>
+<li><strong>Answer Stack Overflow questions</strong> with complete, runnable code</li>
+<li><strong>Write blog posts</strong> about specific integration patterns you&rsquo;ve discovered</li>
+<li><strong>Create project templates</strong> for common use cases</li>
+</ol>
+<h3 id="staying-updated">Staying Updated</h3>
+<ul>
+<li>Follow the <a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Cobra GitHub repository</a> for updates</li>
+<li>Join Go community discussions on Reddit&rsquo;s <a href="https://www.reddit.com/r/golang/" target="_blank" rel="noopener noreferrer">r/golang</a></li>
+<li>Participate in <a href="https://gophers.slack.com/" target="_blank" rel="noopener noreferrer">Gopher Slack</a> discussions</li>
+</ul>
+<h2 id="your-turn-to-contribute">Your Turn to Contribute</h2>
+<p>The community knowledge base grows stronger with each developer who shares their experience. Whether you&rsquo;ve solved a tricky integration problem, created a useful template, or discovered an elegant pattern, consider sharing it with the community.</p>
+<p>Remember: today&rsquo;s &ldquo;gotcha&rdquo; that you solved could save another developer hours of debugging tomorrow.</p>
+<hr>
+<p><strong>Ready to start building?</strong> Return to <a href="../learning-journey/index.html">The Learning Journey</a> to begin implementing these community-validated patterns in your own projects.</p>
+
+
+        
+
+        
+      </article>
+    </div>
+  </div>
+
+  <div class="drawer-side">
+    <label for="doc-drawer" class="drawer-overlay"></label>
+    <aside class="bg-base-200 w-72 min-w-[18rem] max-w-[18rem] flex-none min-h-full h-full p-4 overflow-x-hidden overflow-y-auto">
+      <h2 class="text-xl font-bold mb-4 p-2">Documentation</h2>
+
+<ul class="menu w-full overflow-x-hidden">
+    
+    
+
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Tutorials</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/getting-started/index.html">Getting Started with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/first-cli/index.html">My First CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/12-factor-app/index.html">Building a 12-Factor App with Viper Integration</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/customizing-cli/index.html">Customizing Your CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">How-To Guides</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/shell-completion/index.html">Shell Completion</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-commands/index.html">Working with Commands</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/clis-for-llms/index.html">Generate LLM‑Ready CLI Docs with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-flags/index.html">Working with Flags</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/context-and-tracing/index.html">Context &amp; Tracing Support</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Explanations</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/philosophy/index.html">Philosophy of Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/enterprise-guide/index.html">Enterprise Guide to Cobra</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details open>
+                <summary class="w-full break-words whitespace-normal">Learning Resources</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../creators-corner/index.html">The Creator&#39;s Corner</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../learning-journey/index.html">The Cobra &amp; Viper Journey</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../books-and-references/index.html">Books &amp; References</a>
+                        </li>
+                    
+                        <li class="active">
+                            <a class="w-full whitespace-normal break-words" href="index.html">Community Knowledge Base</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Examples</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/01-text-formatter/index.html">Text Formatter CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/02-task-manager/index.html">Task Manager CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/03-api-inspector/index.html">API Inspector CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+</ul>
+    </aside>
+  </div>
+</div>
+
+  </main>
+  <footer class="footer p-10 bg-base-200 text-base-content items-start grid grid-cols-1 md:grid-cols-3 gap-8">
+    <nav>
+  <h6 class="footer-title">Docs</h6> 
+  <a href="../../tutorials/getting-started/index.html" class="link link-hover">Getting Started</a>
+  <a href="../../how-to-guides/index.html" class="link link-hover">How-To Guides</a>
+  <a href="https://pkg.go.dev/github.com/spf13/cobra" class="link link-hover" target="_blank">Reference</a>
+  <a href="../../explanations/index.html" class="link link-hover">Explanations</a>
+</nav> 
+<nav>
+  <h6 class="footer-title">Community</h6> 
+  <a href="https://github.com/spf13/cobra" class="link link-hover" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/spf13/cobra/discussions" class="link link-hover" target="_blank" rel="noopener">Discussions</a>
+  <a href="https://github.com/spf13/cobra/issues" class="link link-hover" target="_blank" rel="noopener">Issue Tracker</a>
+</nav> 
+<aside>
+  <p>Copyright © 2025 The Cobra Authors.</p>
+  <p>Released under the <a href="https://www.apache.org/licenses/LICENSE-2.0" class="link link-hover" target="_blank" rel="noopener">Apache 2.0 License</a>.</p>
+  <p>Enterprise-ready • Production-tested</p>
+</aside>
+
+  </footer>
+</body>
+</html>

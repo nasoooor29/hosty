@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en-us" data-theme="winter">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Cobra &amp; Viper Journey | Cobra: A Commander for Modern CLI Apps</title>
+
+
+
+
+
+  
+    
+      <link rel="stylesheet" href="../../../css/main.a036e6954f0228dce8c3380d73f8019b39ec8d9a181d731d8da966f04fb0ff3c.css" integrity="sha256-oDbmlU8CKNzowzgNc/gBmznsjZoYHXMdjalm8E&#43;w/zw=" crossorigin="anonymous">
+    
+  
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  const themeController = document.querySelector('.theme-controller');
+  const htmlElement = document.documentElement;
+  
+  if (themeController) {
+    
+    const savedTheme = localStorage.getItem('theme') || 'winter';
+    htmlElement.setAttribute('data-theme', savedTheme);
+    
+    
+    themeController.checked = savedTheme === 'night';
+    
+    
+    themeController.addEventListener('change', function() {
+      const newTheme = this.checked ? 'night' : 'winter';
+      htmlElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    });
+  }
+});
+</script>
+    
+<meta name="description" content="A guided learning path from understanding the basics to mastering the integration of Cobra and Viper">
+
+<meta property="og:title" content="The Cobra &amp; Viper Journey">
+<meta property="og:description" content="A guided learning path from understanding the basics to mastering the integration of Cobra and Viper">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cobra.dev/docs/learning-resources/learning-journey/">
+
+</head>
+<body class="min-h-screen flex flex-col">
+  <header>
+    <div class="navbar fixed top-0 left-0 right-0 z-50 w-full bg-base-100 border-b border-base-300">
+  <div class="navbar-start">
+    <div class="dropdown">
+      <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+      </div>
+      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z- p-2 shadow bg-base-100 rounded-box w-52">
+        
+          <li><a href="../../index.html">Documentation</a></li>
+        
+          <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+          <li><a href="../../../blog/index.html">Blog</a></li>
+        
+          <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+          <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      </ul>
+    </div>
+    <a href="../../../index.html" class="btn btn-ghost text-xl">
+      <img src="../../../images/logos/cobra-mascot.png" 
+           alt="Cobra Mascot" 
+           class="h-8 w-auto" />
+      <span class="ml-2">Cobra</span>
+    </a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+        <li><a href="../../index.html">Documentation</a></li>
+        
+      
+        
+        <li><a href="https://pkg.go.dev/github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">Reference</a></li>
+        
+      
+        
+        <li><a href="../../../blog/index.html">Blog</a></li>
+        
+      
+        
+      
+        
+      
+    </ul>
+  </div>
+  <div class="navbar-end hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
+      
+        
+      
+        
+      
+        
+      
+        
+        <li><a href="https://github.com/spf13/cobra" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        
+      
+        
+        <li><a href="https://github.com/sponsors/spf13" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+        
+      
+    </ul>
+    <div class="ml-4">
+      <label class="swap swap-rotate">
+  <input type="checkbox" class="theme-controller" value="night" aria-label="Toggle theme">
+  
+  
+  <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41l-.71-.71A1,1,0,0,0,4.93,6.34Zm12,.29a1,1,0,0,0,.7-.29l.71-.71a1,1,0,1,0-1.41-1.41L17,5.64a1,1,0,0,0,0,1.41A1,1,0,0,0,17.66,7.34ZM21,11H20a1,1,0,0,0,0,2h1a1,1,0,0,0,0-2Zm-9,8a1,1,0,0,0-1,1v1a1,1,0,0,0,2,0V20A1,1,0,0,0,12,19ZM18.36,17A1,1,0,0,0,17,18.36l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM12,6.5A5.5,5.5,0,1,0,17.5,12,5.51,5.51,0,0,0,12,6.5Zm0,9A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/>
+  </svg>
+  
+  
+  <svg class="swap-on h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z"/>
+  </svg>
+</label>
+    </div>
+  </div>
+</div>
+  </header>
+  <main class="flex-grow pt-16">
+    
+<div class="drawer lg:drawer-open min-h-screen">
+  <input id="doc-drawer" type="checkbox" class="drawer-toggle" />
+
+  <div class="drawer-content">
+    <label for="doc-drawer" class="btn btn-square btn-ghost lg:hidden fixed top-4 right-4 z-50">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+    </label>
+
+    <div class="container mx-auto p-4 lg:p-8">
+      <article class="prose max-w-none">
+        <h1>The Cobra &amp; Viper Journey</h1>
+        <h1 id="the-cobra--viper-journey-a-guided-path">The Cobra &amp; Viper Journey: A Guided Path</h1>
+<p>Navigating the world of Cobra and Viper is a journey that typically follows a clear progression. This section is structured to mirror that path, starting with the fundamental distinction between the two libraries, moving through building a basic CLI with Cobra, introducing Viper for configuration, and culminating in mastering their integration—a crucial step where many developers encounter common pitfalls.</p>
+<h2 id="your-first-step-understanding-the-what-and-why">Your First Step: Understanding the &ldquo;What&rdquo; and &ldquo;Why&rdquo;</h2>
+<p>Before writing any code, it is essential to grasp the distinct roles of Cobra and Viper. Much of the initial confusion in the community stems from misunderstanding their separation of concerns.</p>
+<h3 id="cobras-role-the-applications-skeleton">Cobra&rsquo;s Role: The Application&rsquo;s Skeleton</h3>
+<p>Cobra is a library for building the structure of a CLI application. Its entire focus is on the user-facing interaction layer. It allows you to define commands, nested subcommands, and flags, and it automatically handles parsing those inputs, generating help text, and providing shell autocompletion.</p>
+<p>Think of Cobra as the architect that designs the application&rsquo;s skeleton and defines how a user interacts with it.</p>
+<h3 id="vipers-role-the-applications-central-nervous-system">Viper&rsquo;s Role: The Application&rsquo;s Central Nervous System</h3>
+<p>Viper is a library for handling configuration. Its purpose is to gather data for your application from a wide variety of sources and consolidate it into a single, accessible object. It can read from static files (like YAML, TOML, or JSON), environment variables, command-line flags, and even remote key/value stores.</p>
+<p>Think of Viper as the application&rsquo;s central nervous system, collecting signals from many places and making them available to the application&rsquo;s logic.</p>
+<h3 id="the-synergy-a-powerful-partnership">The Synergy: A Powerful Partnership</h3>
+<p>While they are independent libraries, Cobra and Viper are designed to work seamlessly together. The synergy arises from Viper&rsquo;s ability to bind to the flags defined by Cobra. This creates a powerful, unified configuration system where a value can be set by a default in the code, overridden by a value in a configuration file, further overridden by an environment variable, and finally overridden by a flag passed directly on the command line.</p>
+<aside class="my-6 rounded-xl border border-info/30 bg-info/10 p-4 md:p-5 shadow-sm" role="note" aria-label="Note">
+  <div class="flex items-start gap-4">
+    <div class="mt-1 shrink-0 text-info">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-8 h-8 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="prose max-w-none">
+      <strong>12-Factor Applications</strong>: This clear and predictable precedence order is the hallmark of a professional-grade 12-factor application.
+    </div>
+  </div>
+</aside>
+<h2 id="phase-1-building-your-first-cli-with-cobra">Phase 1: Building Your First CLI with Cobra</h2>
+<p>The most effective way to begin is by focusing solely on Cobra to build the structure of your application. The official cobra-cli generator is universally recommended as the easiest and fastest way to start. It creates the necessary files and boilerplate, allowing you to immediately focus on your application&rsquo;s logic.</p>
+<h3 id="key-articles-for-getting-started-with-cobra">Key Articles for Getting Started with Cobra</h3>
+<h4 id="lets-build-a-cli-in-go-with-cobra">&ldquo;Let&rsquo;s build a CLI in Go with Cobra&rdquo;</h4>
+<p>This excellent <a href="https://thorsten-hans.com/lets-build-a-cli-in-go-with-cobra" target="_blank" rel="noopener noreferrer">tutorial by Thorsten Hans</a> provides a clear, step-by-step walkthrough of building a stringer application. It is highly recommended for its methodical approach, covering:</p>
+<ul>
+<li>Project setup and initialization</li>
+<li>Creating the rootCmd</li>
+<li>Implementing business logic in a separate package</li>
+<li>Adding subcommands (reverse and inspect)</li>
+<li>Adding local flags like <code>--digits</code> with both long and short versions (<code>-d</code>)</li>
+</ul>
+<h4 id="how-to-build-cli-tool-with-go-and-cobra">&ldquo;How to build CLI tool with Go and Cobra&rdquo;</h4>
+<p>This <a href="https://medium.com/@sofikul.mallick/how-to-build-cli-tool-with-go-and-cobra-b8e8b8ab4e3e" target="_blank" rel="noopener noreferrer">article by Sofikul Mallick</a> is another great starting point, guiding the reader through the creation of a todoctl tool that interacts with a backend API. It clearly explains:</p>
+<ul>
+<li>The process of initializing a project with <code>cobra-cli init</code></li>
+<li>Adding subcommands like create and view</li>
+<li>The difference between persistent flags (available to a command and all its children) and local flags (available only to a specific command)</li>
+</ul>
+<h4 id="building-cli-applications-in-go-with-cobra">&ldquo;Building CLI applications in Go with Cobra&rdquo;</h4>
+<p>Published by Mattermost, this <a href="https://mattermost.com/blog/building-cli-applications-in-go-with-cobra/" target="_blank" rel="noopener noreferrer">guide</a> provides a solid overview of the &ldquo;anatomy of a CLI command,&rdquo; explaining the purpose of the <code>Use</code>, <code>Short</code>, and <code>Long</code> fields in the <code>cobra.Command</code> struct. It also walks through using the <code>cobra-cli add</code> command to generate new command files.</p>
+<h3 id="key-videos-for-getting-started-with-cobra">Key Videos for Getting Started with Cobra</h3>
+<h4 id="from-zero-to-cli-hero-the-ultimate-cobra-tutorial">&ldquo;From Zero to CLI Hero: The ULTIMATE Cobra Tutorial&rdquo;</h4>
+<p>This <a href="https://www.youtube.com/watch?v=WvWPGVKLvR4" target="_blank" rel="noopener noreferrer">silent video tutorial</a> is a fantastic visual guide to building a CLI from scratch. It demonstrates the process of migrating an existing script into a full-blown Cobra application. The provided timestamps are particularly useful:</p>
+<ul>
+<li>Adding a subcommand (04:08)</li>
+<li>Using flags (06:25)</li>
+<li>Configuration with Viper! (26:41)</li>
+</ul>
+<h4 id="take-command-of-go-with-cobra-go--golang-cobra-tutorial">&ldquo;Take Command of Go with Cobra, Go / Golang Cobra Tutorial&rdquo;</h4>
+<p>This <a href="https://www.youtube.com/watch?v=j2QkJtFseGI" target="_blank" rel="noopener noreferrer">comprehensive video</a> provides an overview of creating a full-featured CLI interface. It covers the creation of commands, subcommands, flags, help messages, documentation generation, and shell completion, making it a solid introduction to the breadth of Cobra&rsquo;s capabilities.</p>
+<h2 id="phase-2-introducing-viper-for-configuration">Phase 2: Introducing Viper for Configuration</h2>
+<p>Once your application&rsquo;s command structure is in place, you can introduce Viper to manage its configuration. This step becomes necessary when you need more flexibility than command-line flags alone can provide, such as when dealing with API keys, database connection strings, or other settings that are inconvenient to pass on the command line for every execution.</p>
+<h3 id="key-articles-for-introducing-viper">Key Articles for Introducing Viper</h3>
+<h4 id="handling-go-configuration-with-viper">&ldquo;Handling Go configuration with Viper&rdquo;</h4>
+<p>This <a href="https://blog.logrocket.com/handling-go-configuration-viper/" target="_blank" rel="noopener noreferrer">LogRocket article</a> is a thorough primer on Viper&rsquo;s standalone features. It is an excellent resource for understanding how to read from different sources, with clear examples for:</p>
+<ul>
+<li>Loading variables from .env files</li>
+<li>Reading nested values from JSON files</li>
+<li>The WatchConfig feature for live-reloading configuration (powerful capability for long-running services)</li>
+</ul>
+<h4 id="how-to-create-cli-applications-in-go-using-cobra-and-viper">&ldquo;How to create CLI Applications in Go using Cobra and Viper&rdquo;</h4>
+<p>This <a href="https://towardsdatascience.com/how-to-create-cli-applications-in-go-using-cobra-and-viper-48e2e1b2e83b" target="_blank" rel="noopener noreferrer">guide by Faizan Bashir</a> excels at showing the combined workflow. It demonstrates the entire process in one coherent example:</p>
+<ul>
+<li>Defining a root command</li>
+<li>Adding a persistent flag</li>
+<li>Binding that flag to Viper with <code>viper.BindPFlag</code></li>
+<li>Setting a default value with <code>viper.SetDefault</code></li>
+<li>Reading from a config.yaml file</li>
+</ul>
+<p>This is a perfect template for a basic, well-structured application.</p>
+<h3 id="key-videos-for-introducing-viper">Key Videos for Introducing Viper</h3>
+<h4 id="amazing-golang-configuration-with-viper">&ldquo;Amazing Golang configuration with Viper&rdquo;</h4>
+<p>This <a href="https://www.youtube.com/watch?v=pp7IavlLovo" target="_blank" rel="noopener noreferrer">video from Cloud Native Skunkworks</a> is a cornerstone resource for visual learners. It is explicitly framed as the next step after learning Cobra, focusing entirely on how to add a robust configuration layer. The clear syllabus covers:</p>
+<ul>
+<li>Setup and initialization</li>
+<li>Defining key-value pairs</li>
+<li>Handling nested values</li>
+<li>Writing configuration back to a file</li>
+<li>Managing environmental overrides</li>
+</ul>
+<h4 id="72-golang---master-config-management-with-viper">&ldquo;#72 Golang - Master Config Management with Viper&rdquo;</h4>
+<p>This <a href="https://www.youtube.com/watch?v=n5p8HkO6bnE" target="_blank" rel="noopener noreferrer">step-by-step guide from codeHeim</a> focuses on a critical and highly practical pattern: unmarshalling configuration data directly into a Go struct. This technique, which uses <code>viper.Unmarshal()</code>, is essential for writing clean, type-safe code and avoiding scattered calls to <code>viper.GetString()</code> or <code>viper.GetInt()</code> throughout your application.</p>
+<h2 id="phase-3-mastering-the-integration-the-gotcha-section">Phase 3: Mastering the Integration (The &ldquo;Gotcha&rdquo; Section)</h2>
+<p>The journey to mastering Cobra and Viper inevitably leads to a point of common confusion: making them work together seamlessly. The widespread community discussions and numerous tutorials on this specific topic reveal a critical truth: the integration is not an automatic, magical feature.</p>
+<p>The libraries are, by design, independent and &ldquo;orthogonal.&rdquo; Their celebrated synergy is the result of a specific set of coding patterns developed and validated by the community. Understanding this distinction and learning the correct pattern is the key to unlocking their full potential.</p>
+<h3 id="the-problem-a-common-pitfall">The Problem: A Common Pitfall</h3>
+<p>Many developers reasonably assume that after binding a flag to Viper, the variable associated with that flag will be automatically populated from a configuration file or environment variable. <strong>This is not the case.</strong></p>
+<p>The typical scenario unfolds as follows:</p>
+<ol>
+<li>A developer defines a flag with a variable: <code>var myFlag string</code>, <code>rootCmd.Flags().StringVar(&amp;myFlag, &quot;my-flag&quot;, &quot;default&quot;, &quot;...&quot;)</code></li>
+<li>They bind this flag to Viper: <code>viper.BindPFlag(&quot;my-flag&quot;, rootCmd.Flags().Lookup(&quot;my-flag&quot;))</code></li>
+<li>They set a value in config.yaml: <code>my-flag: &quot;value-from-config&quot;</code></li>
+<li>In their command&rsquo;s Run function, they access the <code>myFlag</code> variable and are confused to find it still holds the &ldquo;default&rdquo; value, not the value from the config file</li>
+</ol>
+<aside class="my-6 rounded-xl border border-info/30 bg-info/10 p-4 md:p-5 shadow-sm" role="note" aria-label="Note">
+  <div class="flex items-start gap-4">
+    <div class="mt-1 shrink-0 text-info">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-8 h-8 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="prose max-w-none">
+      <strong>Common Confusion</strong>: The confusion often stems from the name <code>BindPFlag</code>, which implies a bidirectional, or two-way, binding. In reality, the data flow is primarily from the command-line flag to Viper, not the other way around into the flag&rsquo;s variable.
+    </div>
+  </div>
+</aside>
+<h3 id="the-solution-the-community-validated-pattern">The Solution: The Community-Validated Pattern</h3>
+<p>The correct and robust pattern for integrating Cobra and Viper involves three distinct steps:</p>
+<h4 id="1-initialize-viper-in-a-persistentprerun-hook">1. Initialize Viper in a PersistentPreRun Hook</h4>
+<p>The setup and loading of your configuration should happen in a function that is guaranteed to run before any command&rsquo;s logic is executed. The <code>PersistentPreRun</code> or <code>PersistentPreRunE</code> function on the rootCmd is the perfect place for this. This is where you should:</p>
+<ul>
+<li>Set your config file paths (<code>viper.AddConfigPath</code>)</li>
+<li>Set your environment variable prefix (<code>viper.SetEnvPrefix</code>)</li>
+<li>Call <code>viper.ReadInConfig()</code></li>
+</ul>
+<h4 id="2-bind-flags-in-init">2. Bind Flags in init()</h4>
+<p>In the <code>init()</code> function of each command file, where you define your flags, you should also bind them to Viper using <code>viper.BindPFlag()</code>. This tells Viper to be aware of the flag and to include it in its precedence hierarchy.</p>
+<h4 id="3-always-retrieve-values-from-viper">3. ALWAYS Retrieve Values from Viper</h4>
+<p>This is the most critical step. Inside your command&rsquo;s <code>Run</code> or <code>RunE</code> function, you must always retrieve configuration values using the Viper getter methods (e.g., <code>viper.GetString(&quot;my-flag&quot;)</code>, <code>viper.GetBool(&quot;some-toggle&quot;)</code>).</p>
+<p><strong>Do not read from the original variable tied to the flag.</strong> The Viper instance is the single source of truth that has already resolved the final value based on its precedence rules (flag &gt; env &gt; config &gt; default).</p>
+<h3 id="key-tutorial-for-integration">Key Tutorial for Integration</h3>
+<h4 id="sting-of-the-viper-getting-cobra-and-viper-to-work-together">&ldquo;Sting of the Viper: Getting Cobra and Viper to work together&rdquo;</h4>
+<p>This <a href="https://carolynvanslyck.com/blog/2020/08/sting-of-the-viper/" target="_blank" rel="noopener noreferrer">article by Carolyn Van Slyck</a> should be considered required reading on the topic. It masterfully articulates the problem, stating that Cobra and Viper are &ldquo;two great libraries&hellip; that were never meant to work together,&rdquo; and then provides the essential &ldquo;plumbing code&rdquo; to make them cooperate effectively.</p>
+<p>The article demonstrates the use of the <code>PersistentPreRunE</code> handler to orchestrate the integration and correctly establishes the desired precedence order.</p>
+<aside class="my-6 rounded-xl border border-info/30 bg-info/10 p-4 md:p-5 shadow-sm" role="note" aria-label="Note">
+  <div class="flex items-start gap-4">
+    <div class="mt-1 shrink-0 text-info">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-8 h-8 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <div class="prose max-w-none">
+      <strong>Integration Mastery</strong>: Once you understand this pattern, the integration becomes straightforward and predictable. The key is to always treat Viper as the single source of truth for configuration values.
+    </div>
+  </div>
+</aside>
+<h2 id="next-steps-in-your-journey">Next Steps in Your Journey</h2>
+<p>Having mastered the fundamentals and integration patterns, continue exploring:</p>
+<ul>
+<li><strong><a href="../books-and-references/index.html">Books &amp; References</a></strong> - Dive deeper with comprehensive guides and structured learning</li>
+<li><strong><a href="../community-knowledge/index.html">Community Knowledge Base</a></strong> - Explore real-world examples and advanced patterns from the community</li>
+</ul>
+
+
+        
+
+        
+      </article>
+    </div>
+  </div>
+
+  <div class="drawer-side">
+    <label for="doc-drawer" class="drawer-overlay"></label>
+    <aside class="bg-base-200 w-72 min-w-[18rem] max-w-[18rem] flex-none min-h-full h-full p-4 overflow-x-hidden overflow-y-auto">
+      <h2 class="text-xl font-bold mb-4 p-2">Documentation</h2>
+
+<ul class="menu w-full overflow-x-hidden">
+    
+    
+
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Tutorials</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/getting-started/index.html">Getting Started with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/first-cli/index.html">My First CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/12-factor-app/index.html">Building a 12-Factor App with Viper Integration</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../tutorials/customizing-cli/index.html">Customizing Your CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">How-To Guides</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/shell-completion/index.html">Shell Completion</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-commands/index.html">Working with Commands</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/clis-for-llms/index.html">Generate LLM‑Ready CLI Docs with Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/working-with-flags/index.html">Working with Flags</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../how-to-guides/context-and-tracing/index.html">Context &amp; Tracing Support</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Explanations</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/philosophy/index.html">Philosophy of Cobra</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../explanations/enterprise-guide/index.html">Enterprise Guide to Cobra</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details open>
+                <summary class="w-full break-words whitespace-normal">Learning Resources</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../creators-corner/index.html">The Creator&#39;s Corner</a>
+                        </li>
+                    
+                        <li class="active">
+                            <a class="w-full whitespace-normal break-words" href="index.html">The Cobra &amp; Viper Journey</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../books-and-references/index.html">Books &amp; References</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../community-knowledge/index.html">Community Knowledge Base</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+        <li>
+            <details >
+                <summary class="w-full break-words whitespace-normal">Examples</summary>
+                <ul>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/01-text-formatter/index.html">Text Formatter CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/02-task-manager/index.html">Task Manager CLI</a>
+                        </li>
+                    
+                        <li class="">
+                            <a class="w-full whitespace-normal break-words" href="../../examples/03-api-inspector/index.html">API Inspector CLI</a>
+                        </li>
+                    
+                </ul>
+            </details>
+        </li>
+    
+</ul>
+    </aside>
+  </div>
+</div>
+
+  </main>
+  <footer class="footer p-10 bg-base-200 text-base-content items-start grid grid-cols-1 md:grid-cols-3 gap-8">
+    <nav>
+  <h6 class="footer-title">Docs</h6> 
+  <a href="../../tutorials/getting-started/index.html" class="link link-hover">Getting Started</a>
+  <a href="../../how-to-guides/index.html" class="link link-hover">How-To Guides</a>
+  <a href="https://pkg.go.dev/github.com/spf13/cobra" class="link link-hover" target="_blank">Reference</a>
+  <a href="../../explanations/index.html" class="link link-hover">Explanations</a>
+</nav> 
+<nav>
+  <h6 class="footer-title">Community</h6> 
+  <a href="https://github.com/spf13/cobra" class="link link-hover" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/spf13/cobra/discussions" class="link link-hover" target="_blank" rel="noopener">Discussions</a>
+  <a href="https://github.com/spf13/cobra/issues" class="link link-hover" target="_blank" rel="noopener">Issue Tracker</a>
+</nav> 
+<aside>
+  <p>Copyright © 2025 The Cobra Authors.</p>
+  <p>Released under the <a href="https://www.apache.org/licenses/LICENSE-2.0" class="link link-hover" target="_blank" rel="noopener">Apache 2.0 License</a>.</p>
+  <p>Enterprise-ready • Production-tested</p>
+</aside>
+
+  </footer>
+</body>
+</html>
