@@ -1,16 +1,16 @@
 - Configuration system
-  - [ ] Parse config file
-  - [ ] Multiple servers/ports
+  - [x] Parse config file
+  - [x] Multiple servers/ports
   - [ ] Server names/host matching
-  - [ ] Default server per host:port
-  - [ ] Detect invalid/duplicate port configs
+  - [x] Default server per host:port
+  - [x] Detect invalid/duplicate port configs
 
 - Routing
-  - [ ] Route roots/directories
-  - [ ] Accepted methods per route
-  - [ ] Redirects
-  - [ ] Default index files
-  - [ ] Directory listing on/off
+  - [x] Route roots/directories
+  - [x] Accepted methods per route
+  - [x] Redirects
+  - [x] Default index files
+  - [x] Directory listing on/off
   - [ ] CGI extension mapping
 
 - HTTP request handling
@@ -21,22 +21,22 @@
   - [x] Request timeouts
 
 - HTTP methods
-  - [ ] Real `GET` static file serving
-  - [ ] Real `POST`
-  - [ ] Real `DELETE`
+  - [x] Real `GET` static file serving
+  - [x] Real `POST`
+  - [x] Real `DELETE`
   - [x] Correct status codes
   - [x] `405 Method Not Allowed`
 
 - Static files
-  - [ ] Serve full websites
+  - [x] Serve full websites
   - [ ] MIME/content headers
-  - [ ] Directory handling
-  - [ ] Wrong URL handling
-  - [ ] File upload/download integrity
+  - [x] Directory handling
+  - [x] Wrong URL handling
+  - [x] File upload/download integrity
 
 - Error handling
   - [x] Default pages for `400`, `403`, `404`, `405`, `413`, `500`
-  - [ ] Custom error pages from config
+  - [x] Custom error pages from config
 
 - Cookies and sessions
   - [x] Session creation/storage
@@ -44,11 +44,11 @@
   - [x] Session validation/usage
 
 - CGI
-  - [ ] Execute one CGI type
-  - [ ] Pass body to CGI
-  - [ ] Support chunked/unchunked CGI input
-  - [ ] Set CGI environment variables like `PATH_INFO`
-  - [ ] Correct CGI working directory
+  - [x] Execute one CGI type
+  - [x] Pass body to CGI
+  - [x] Support chunked/unchunked CGI input
+  - [x] Set CGI environment variables like `PATH_INFO`
+  - [x] Correct CGI working directory
 
 - Testing and audit readiness
   - [ ] Browser tests
