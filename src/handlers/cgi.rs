@@ -249,7 +249,7 @@ mod tests {
         );
         assert_eq!(
             String::from_utf8(response.body).unwrap(),
-            "method=POST\nquery=submit=1\nbody=hello=world\n"
+            "Method: POST\nQuery: submit=1\nhello=world\n"
         );
     }
 

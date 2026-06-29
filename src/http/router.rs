@@ -517,12 +517,8 @@ fn route_matches_prefix(route: &str, method: &str, path: &str) -> bool {
 }
 
 fn route_path_matches(route_path: &str, path: &str) -> bool {
-    if !route_path.ends_with('/') {
-        return route_path == path;
-    }
-
-    let dir_path = route_path.trim_end_matches('/');
-    path == dir_path || path.starts_with(route_path)
+    let route_path = route_path.trim_end_matches('/');
+    path == route_path || path.starts_with(&format!("{route_path}/"))
 }
 
 fn route_key_path(path: &str) -> String {

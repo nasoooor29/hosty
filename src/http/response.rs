@@ -16,6 +16,7 @@ impl Response {
         let mut headers = HashMap::new();
         headers.insert("Content-Length".to_string(), body.len().to_string());
         headers.insert("Content-Type".to_string(), content_type.to_string());
+        headers.insert("Connection".to_string(), "close".to_string());
         Self {
             version: "HTTP/1.1".to_string(),
             status,

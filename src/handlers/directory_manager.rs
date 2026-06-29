@@ -110,14 +110,14 @@ fn handle_post(request: &Request, target: &Path) -> Response {
 fn handle_delete(target: &Path) -> Response {
     if target.is_file() {
         return match fs::remove_file(target) {
-            Ok(_) => Response::new(StatusCode::NoContent, "text/plain", Vec::new()),
+            Ok(_) => Response::text_response(StatusCode::Ok, "file deleted"),
             Err(_) => Response::error_response(StatusCode::InternalServerError),
         };
     }
 
     if target.is_dir() {
         return match fs::remove_dir(target) {
-            Ok(_) => Response::new(StatusCode::NoContent, "text/plain", Vec::new()),
+            Ok(_) => Response::text_response(StatusCode::Ok, "directory deleted"),
             Err(err) if err.kind() == std::io::ErrorKind::DirectoryNotEmpty => {
                 Response::text_response(StatusCode::BadRequest, "directory is not empty")
             }
@@ -168,7 +168,7 @@ fn list_directory(target: &Path) -> std::io::Result<Vec<u8>> {
 
     entries.sort();
 
-    let mut body = String::from("<!doctype html><html><body><ul>");
+    let mut body = String::from("<!doctype html><html><body><h1>Index of directory</h1><ul>");
     for entry in entries {
         body.push_str("<li>");
         body.push_str(&html_escape(&entry));
@@ -298,7 +298,7 @@ mod tests {
         let delete = handler(&request(HttpMethod::Delete, "/uploads/new.txt", Vec::new()));
 
         assert_eq!(write.status, StatusCode::Created);
-        assert_eq!(delete.status, StatusCode::NoContent);
+        assert_eq!(delete.status, StatusCode::Ok);
         assert!(!root.join("new.txt").exists());
         fs::remove_dir_all(root).unwrap();
     }
