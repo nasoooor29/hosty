@@ -1,0 +1,82 @@
+[
+  {
+    "listen": 8080,
+    "server_name": "localhost",
+    "host": "127.0.0.1",
+    "client_max_body_size": "10M",
+    "error_page": {
+      "400": "errors/400.html",
+      "403": "errors/403.html",
+      "404": "errors/404.html",
+      "405": "errors/405.html",
+      "413": "errors/413.html",
+      "500": "errors/500.html"
+    },
+    "routes": [
+      {
+        "type": "static",
+        "path": "/",
+        "methods": ["GET", "POST"],
+        "root": "./www",
+        "index": "index.html",
+        "directory_listing": false
+      },
+      {
+        "type": "static",
+        "path": "/uploads",
+        "methods": ["GET", "POST", "DELETE"],
+        "root": "./www/uploads",
+        "directory_listing": true
+      },
+      {
+        "type": "redirect",
+        "path": "/redirect",
+        "methods": ["GET"],
+        "status_code": 301,
+        "target": "http://127.0.0.1:8080/"
+      },
+      {
+        "type": "cgi",
+        "path": "/cgi",
+        "methods": ["GET", "POST"],
+        "script_path": "./www/cgi/index.py",
+        "cgi_interpreter": "/usr/bin/python3"
+      }
+    ]
+  },
+  {
+    "listen": 8080,
+    "server_name": "test.com",
+    "host": "127.0.0.1",
+    "client_max_body_size": "5M",
+    "error_page": {
+      "404": "errors/404.html"
+    },
+    "routes": [
+      {
+        "type": "static",
+        "path": "/",
+        "methods": ["GET"],
+        "root": "./www/test_site",
+        "index": "index.html",
+        "directory_listing": false
+      }
+    ]
+  },
+  {
+    "listen": 9090,
+    "server_name": "localhost",
+    "host": "127.0.0.1",
+    "client_max_body_size": "10M",
+    "routes": [
+      {
+        "type": "static",
+        "path": "/",
+        "methods": ["GET"],
+        "root": "./www",
+        "index": "index.html",
+        "directory_listing": true
+      }
+    ]
+  }
+]
