@@ -1,7 +1,7 @@
 use std::{
     collections::HashMap,
     io,
-    net::Ipv4Addr,
+    net::{Ipv4Addr, SocketAddr, ToSocketAddrs},
     os::fd::RawFd,
     time::{Duration, Instant},
 };
@@ -68,7 +68,17 @@ impl Router {
         timeout: Duration,
         body_size_limit: usize,
     ) -> io::Result<Self> {
-        let listen_fd = create_listen_socket(port, Ipv4Addr::UNSPECIFIED)?;
+        Self::new_with_host(port, Ipv4Addr::UNSPECIFIED, epfd, timeout, body_size_limit)
+    }
+
+    fn new_with_host(
+        port: u16,
+        host: Ipv4Addr,
+        epfd: RawFd,
+        timeout: Duration,
+        body_size_limit: usize,
+    ) -> io::Result<Self> {
+        let listen_fd = create_listen_socket(port, host)?;
         let mask = (EPOLLIN | EPOLLERR | EPOLLHUP) as u32;
         epoll_add(epfd, listen_fd, mask)?;
 
@@ -81,7 +91,7 @@ impl Router {
             routes: HashMap::new(),
             pages: HashMap::new(),
             server_name: "localhost".to_string(),
-            host: "0.0.0.0".to_string(),
+            host: host.to_string(),
             listen_fd,
             conns: HashMap::new(),
             port,
@@ -91,7 +101,9 @@ impl Router {
     pub fn from_config(config: ServerConfig, epfd: RawFd, timeout: Duration) -> io::Result<Self> {
         let body_size_limit = config.body_size_limit()?;
         let pages = config.load_error_pages()?;
-        let mut router = Self::new(config.listen, epfd, timeout, body_size_limit)?;
+        let bind_host = resolve_ipv4(&config.host, config.listen)?;
+        let mut router =
+            Self::new_with_host(config.listen, bind_host, epfd, timeout, body_size_limit)?;
 
         router.pages = pages;
         router.server_name = config.server_name;
@@ -428,4 +440,23 @@ fn route_key_path(path: &str) -> String {
     } else {
         format!("{path}/")
     }
+}
+
+fn resolve_ipv4(host: &str, port: u16) -> io::Result<Ipv4Addr> {
+    if let Ok(addr) = host.parse::<Ipv4Addr>() {
+        return Ok(addr);
+    }
+
+    (host, port)
+        .to_socket_addrs()?
+        .find_map(|addr| match addr {
+            SocketAddr::V4(addr) => Some(*addr.ip()),
+            SocketAddr::V6(_) => None,
+        })
+        .ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("could not resolve host {host}"),
+            )
+        })
 }
