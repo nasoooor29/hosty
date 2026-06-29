@@ -39,6 +39,7 @@ pub struct Router {
     pub pages: HashMap<StatusCode, Vec<u8>>,
     pub server_name: String,
     pub host: String,
+    pub virtual_hosts: HashMap<String, VirtualHost>,
     pub listen_fd: i32,
     pub conns: HashMap<RawFd, Conn>,
     request_timeout: Duration,
@@ -46,6 +47,12 @@ pub struct Router {
     pub session_vault: SessionVault,
     pub port: u16,
     epfd: RawFd,
+}
+
+pub struct VirtualHost {
+    pub routes: HashMap<String, Handler>,
+    pages: HashMap<StatusCode, Vec<u8>>,
+    session_vault: SessionVault,
 }
 
 #[derive(Debug)]
@@ -92,6 +99,7 @@ impl Router {
             pages: HashMap::new(),
             server_name: "localhost".to_string(),
             host: host.to_string(),
+            virtual_hosts: HashMap::new(),
             listen_fd,
             conns: HashMap::new(),
             port,
@@ -115,7 +123,49 @@ impl Router {
         Ok(router)
     }
 
+    pub fn add_virtual_host(&mut self, config: ServerConfig) -> io::Result<()> {
+        let body_size_limit = config.body_size_limit()?;
+        self.body_size_limit = self.body_size_limit.max(body_size_limit);
+
+        let pages = config.load_error_pages()?;
+        let server_name = config.server_name;
+        let mut virtual_host = VirtualHost {
+            routes: HashMap::new(),
+            pages,
+            session_vault: SessionVault::default(),
+        };
+
+        for route in config.routes {
+            Self::add_config_route_to(&mut virtual_host.routes, route)?;
+        }
+
+        self.virtual_hosts.insert(server_name, virtual_host);
+        Ok(())
+    }
+
+    pub fn server_names(&self) -> Vec<String> {
+        let mut names = vec![self.server_name.clone()];
+        names.extend(self.virtual_hosts.keys().cloned());
+        names
+    }
+
+    pub fn route_count(&self) -> usize {
+        self.routes.len()
+            + self
+                .virtual_hosts
+                .values()
+                .map(|virtual_host| virtual_host.routes.len())
+                .sum::<usize>()
+    }
+
     fn add_config_route(&mut self, route: RouteConfig) -> io::Result<()> {
+        Self::add_config_route_to(&mut self.routes, route)
+    }
+
+    fn add_config_route_to(
+        routes: &mut HashMap<String, Handler>,
+        route: RouteConfig,
+    ) -> io::Result<()> {
         match route {
             RouteConfig::Static {
                 path,
@@ -131,8 +181,8 @@ impl Router {
                     directory_listing,
                 };
                 for method in methods {
-                    self.add_route(
-                        &format!("{} {}", method, route_key_path(&path)),
+                    routes.insert(
+                        format!("{} {}", method, route_key_path(&path)),
                         directory_manager_handler(config.clone()),
                     );
                 }
@@ -148,8 +198,8 @@ impl Router {
                     target,
                 };
                 for method in methods {
-                    self.add_route(
-                        &format!("{} {}", method, path),
+                    routes.insert(
+                        format!("{} {}", method, path),
                         redirect_handler(config.clone()),
                     );
                 }
@@ -165,7 +215,7 @@ impl Router {
                     cgi_interpreter,
                 };
                 for method in methods {
-                    self.add_route(&format!("{} {}", method, path), cgi_handler(config.clone()));
+                    routes.insert(format!("{} {}", method, path), cgi_handler(config.clone()));
                 }
             }
         }
@@ -173,6 +223,7 @@ impl Router {
         Ok(())
     }
     // we will add it similar to the go 1.22 style `GET /path`
+    #[allow(dead_code)]
     pub fn add_route<F>(&mut self, meth_path: &str, handler: F)
     where
         F: Fn(&Request) -> Response + Send + Sync + 'static,
@@ -191,11 +242,23 @@ impl Router {
     }
 
     pub fn handle(&mut self, req: &mut Request) -> Response {
+        let requested_host = request_server_name(req);
+        if let Some(virtual_host) = requested_host
+            .as_deref()
+            .and_then(|host| self.virtual_hosts.get_mut(host))
+        {
+            return Self::handle_with_host(req, virtual_host);
+        }
+
+        self.handle_default(req)
+    }
+
+    fn handle_default(&mut self, req: &mut Request) -> Response {
         let session = self.session_vault.get_or_create(&req.data.cookies);
         req.data.session_id = Some(session.id.clone());
 
-        let mut response = self.route_response(req);
-        self.apply_custom_error_page(&mut response);
+        let mut response = Self::route_response_with(&self.routes, &self.pages, req);
+        Self::apply_custom_error_page_with(&self.pages, &mut response);
         if session.created {
             let max_age = self.session_vault.ttl.as_secs().to_string();
             response.add_cookie(
@@ -214,14 +277,42 @@ impl Router {
         response
     }
 
-    fn route_response(&self, req: &Request) -> Response {
+    fn handle_with_host(req: &mut Request, virtual_host: &mut VirtualHost) -> Response {
+        let session = virtual_host.session_vault.get_or_create(&req.data.cookies);
+        req.data.session_id = Some(session.id.clone());
+
+        let mut response =
+            Self::route_response_with(&virtual_host.routes, &virtual_host.pages, req);
+        Self::apply_custom_error_page_with(&virtual_host.pages, &mut response);
+        if session.created {
+            let max_age = virtual_host.session_vault.ttl.as_secs().to_string();
+            response.add_cookie(
+                SESSION_COOKIE_NAME,
+                &session.id,
+                &[
+                    ("Path", "/"),
+                    ("Max-Age", max_age.as_str()),
+                    ("HttpOnly", ""),
+                    ("SameSite", "Lax"),
+                ],
+            );
+        }
+
+        info!("request", "method" => req.method.to_string(), "path" => req.path.clone(), "status" => response.status.to_string(), "session_id" => session.id.clone());
+        response
+    }
+
+    fn route_response_with(
+        routes: &HashMap<String, Handler>,
+        pages: &HashMap<StatusCode, Vec<u8>>,
+        req: &Request,
+    ) -> Response {
         let meth_path = format!("{} {}", req.method.to_string(), req.path);
-        match self.routes.get(&meth_path) {
+        match routes.get(&meth_path) {
             Some(handler) => handler(req),
 
             None => {
-                if let Some((_, handler)) = self
-                    .routes
+                if let Some((_, handler)) = routes
                     .iter()
                     .filter(|(route, _)| {
                         route_matches_prefix(route, req.method.to_string(), &req.path)
@@ -231,28 +322,28 @@ impl Router {
                     return handler(req);
                 }
 
-                for route in self.routes.keys() {
+                for route in routes.keys() {
                     let parts: Vec<&str> = route.split_whitespace().collect();
 
                     if parts.len() == 2 && route_path_matches(parts[1], &req.path) {
                         return Self::error_response_from_pages(
-                            &self.pages,
+                            pages,
                             StatusCode::MethodNotAllowed,
                         );
                     }
                 }
 
-                Self::error_response_from_pages(&self.pages, StatusCode::NotFound)
+                Self::error_response_from_pages(pages, StatusCode::NotFound)
             }
         }
     }
 
-    fn apply_custom_error_page(&self, response: &mut Response) {
+    fn apply_custom_error_page_with(pages: &HashMap<StatusCode, Vec<u8>>, response: &mut Response) {
         if response.status.code() < 400 {
             return;
         }
 
-        let Some(body) = self.pages.get(&response.status) else {
+        let Some(body) = pages.get(&response.status) else {
             return;
         };
 
@@ -440,6 +531,24 @@ fn route_key_path(path: &str) -> String {
     } else {
         format!("{path}/")
     }
+}
+
+fn request_server_name(req: &Request) -> Option<String> {
+    let host = req
+        .headers
+        .iter()
+        .find(|(name, _)| name.eq_ignore_ascii_case("Host"))?
+        .1
+        .trim();
+
+    if let Some(host) = host
+        .strip_prefix('[')
+        .and_then(|host| host.split(']').next())
+    {
+        return Some(host.to_string());
+    }
+
+    Some(host.split(':').next().unwrap_or(host).to_string())
 }
 
 fn resolve_ipv4(host: &str, port: u16) -> io::Result<Ipv4Addr> {

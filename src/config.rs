@@ -62,12 +62,17 @@ impl ServerConfig {
                 .ok()
                 .and_then(StatusCode::from_u16)
                 .ok_or_else(|| invalid_config(format!("unsupported error_page status {code}")))?;
-            let body = fs::read(path).map_err(|err| {
-                invalid_config(format!(
-                    "failed to read error_page {code} from {path}: {err}"
-                ))
-            })?;
-            pages.insert(status, body);
+            match fs::read(path) {
+                Ok(body) => {
+                    pages.insert(status, body);
+                }
+                Err(err) if err.kind() == io::ErrorKind::NotFound => continue,
+                Err(err) => {
+                    return Err(invalid_config(format!(
+                        "failed to read error_page {code} from {path}: {err}"
+                    )));
+                }
+            }
         }
 
         Ok(pages)
@@ -91,16 +96,18 @@ pub fn load_config_file(path: impl AsRef<Path>) -> io::Result<Vec<ServerConfig>>
     })
 }
 
-pub fn validate_unique_ports(configs: &[ServerConfig]) -> io::Result<()> {
-    let mut ports = HashMap::new();
+pub fn validate_unique_server_names(configs: &[ServerConfig]) -> io::Result<()> {
+    let mut names_by_port: HashMap<u16, Vec<&str>> = HashMap::new();
 
     for config in configs {
-        if let Some(existing_name) = ports.insert(config.listen, config.server_name.as_str()) {
+        let names = names_by_port.entry(config.listen).or_default();
+        if names.contains(&config.server_name.as_str()) {
             return Err(invalid_config(format!(
-                "listen port {} is already used by server_name {}; cannot also use it for {}",
-                config.listen, existing_name, config.server_name
+                "server_name {} is already used on listen port {}",
+                config.server_name, config.listen
             )));
         }
+        names.push(config.server_name.as_str());
     }
 
     Ok(())
@@ -165,16 +172,39 @@ mod tests {
     }
 
     #[test]
-    fn rejects_duplicate_listen_ports() {
+    fn allows_duplicate_listen_ports_with_different_server_names() {
         let configs = vec![
             minimal_server("a.local", 8080),
             minimal_server("b.local", 8080),
         ];
 
-        let err = validate_unique_ports(&configs).unwrap_err();
+        validate_unique_server_names(&configs).unwrap();
+    }
+
+    #[test]
+    fn rejects_duplicate_server_names_on_same_port() {
+        let configs = vec![
+            minimal_server("a.local", 8080),
+            minimal_server("a.local", 8080),
+        ];
+
+        let err = validate_unique_server_names(&configs).unwrap_err();
 
         assert_eq!(err.kind(), io::ErrorKind::InvalidInput);
-        assert!(err.to_string().contains("listen port 8080 is already used"));
+        assert!(
+            err.to_string()
+                .contains("server_name a.local is already used on listen port 8080")
+        );
+    }
+
+    #[test]
+    fn allows_duplicate_server_names_on_different_ports() {
+        let configs = vec![
+            minimal_server("a.local", 8080),
+            minimal_server("a.local", 9090),
+        ];
+
+        validate_unique_server_names(&configs).unwrap();
     }
 
     fn minimal_server(server_name: &str, listen: u16) -> ServerConfig {

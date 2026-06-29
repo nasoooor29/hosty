@@ -3,7 +3,7 @@ use std::{collections::HashMap, io, mem, os::fd::RawFd, path::Path, time::Durati
 use libc::EPOLLIN;
 
 use crate::{
-    config::{load_config_file, validate_unique_ports},
+    config::{load_config_file, validate_unique_server_names},
     error,
     http::router::Router,
     info,
@@ -33,10 +33,19 @@ impl Server {
 
     pub fn from_config_file(path: impl AsRef<Path>) -> io::Result<Self> {
         let configs = load_config_file(path)?;
-        validate_unique_ports(&configs)?;
+        validate_unique_server_names(&configs)?;
 
         let mut server = Self::new()?;
         for config in configs {
+            if let Some(router) = server
+                .routers
+                .values_mut()
+                .find(|router| router.port == config.listen && router.host == config.host)
+            {
+                router.add_virtual_host(config)?;
+                continue;
+            }
+
             let router = Router::from_config(config, server.epfd, DEFAULT_REQUEST_TIMEOUT)?;
             let listen_fd = router.listen_fd;
             server.routers.insert(listen_fd, router);
@@ -64,7 +73,7 @@ impl Server {
     }
     pub fn listen_and_serve(&mut self) -> Result<(), std::io::Error> {
         for router in self.routers.values_mut() {
-            info!("Router listening", "host" => router.host.clone(), "port" => router.port.to_string(), "server_name" => router.server_name.clone());
+            info!("Router listening", "host" => router.host.clone(), "port" => router.port.to_string(), "server_name" => router.server_names().join(","));
         }
         loop {
             self.serve()?;
@@ -131,9 +140,14 @@ impl Server {
 
     pub fn print_routes(&self) {
         for (_, router) in &self.routers {
-            info!("Router", "host"=> router.host.clone(), "port"=> router.port.to_string(), "server_name"=> router.server_name.clone(), "routes_count"=> router.routes.len().to_string(), "listen_fd"=> router.listen_fd.to_string());
+            info!("Router", "host"=> router.host.clone(), "port"=> router.port.to_string(), "server_name"=> router.server_names().join(","), "routes_count"=> router.route_count().to_string(), "listen_fd"=> router.listen_fd.to_string());
             for route in router.routes.keys() {
                 info!("", "route"=> route);
+            }
+            for virtual_host in router.virtual_hosts.values() {
+                for route in virtual_host.routes.keys() {
+                    info!("", "route"=> route);
+                }
             }
         }
     }
